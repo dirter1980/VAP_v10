@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Vocal Analyzer Pro v10.0 (Rev1.6)</title>
+    <title>Vocal Analyzer Pro v10.0 (Rev1.7)</title>
     <!-- HTML全体を高画質キャプチャするための外部ライブラリ -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
@@ -1157,7 +1157,7 @@
             accent-color: #10b981;
         }
 
-        /* === Vocal Analyzer Pro v10 Rev1.6 追加CSS === */
+        /* === Vocal Analyzer Pro v10 Rev1.7 追加CSS === */
         .card-header {
             flex-wrap: nowrap;
             gap: 4px;
@@ -1297,6 +1297,7 @@
             font-weight: 900;
         }
 
+        /* ホーミー専用詳細解析画面（裏画面）：枠内いっぱいに大きく高視認性表示 */
         .kh-detail-overlay {
             position: fixed;
             inset: 0;
@@ -1311,7 +1312,7 @@
                      calc(env(safe-area-inset-right, 0px) + 8px)
                      calc(env(safe-area-inset-bottom, 0px) + 6px)
                      calc(env(safe-area-inset-left, 0px) + 8px);
-            gap: clamp(4px, 0.9dvh, 8px);
+            gap: clamp(5px, 1.0dvh, 9px);
             overflow: hidden !important;
             touch-action: none;
             box-sizing: border-box;
@@ -1322,40 +1323,40 @@
             justify-content: space-between;
             align-items: center;
             flex-shrink: 0;
-            min-height: 34px;
-            padding-bottom: 4px;
-            border-bottom: 1px solid rgba(6, 182, 212, 0.45);
-            gap: 6px;
+            min-height: 40px;
+            padding-bottom: 5px;
+            border-bottom: 1.5px solid rgba(6, 182, 212, 0.55);
+            gap: 8px;
         }
-        .kh-detail-title-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
-        .kh-detail-title { font-size: clamp(17px, 2.5dvh, 21px); font-weight: 900; color: #22d3ee; white-space: nowrap; }
+        .kh-detail-title-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .kh-detail-title { font-size: clamp(20px, 3.0dvh, 26px); font-weight: 900; color: #22d3ee; white-space: nowrap; letter-spacing: -0.3px; }
         .kh-detail-mode-badge {
-            font-size: clamp(10px, 1.3dvh, 12px);
-            font-weight: 800;
+            font-size: clamp(12px, 1.6dvh, 15px);
+            font-weight: 900;
             color: #38bdf8;
-            background: rgba(56, 189, 248, 0.15);
-            border: 1px solid rgba(56, 189, 248, 0.55);
-            border-radius: 4px;
-            padding: 2px 6px;
+            background: rgba(56, 189, 248, 0.18);
+            border: 1px solid rgba(56, 189, 248, 0.65);
+            border-radius: 5px;
+            padding: 3px 8px;
             white-space: nowrap;
         }
         .kh-detail-back-btn {
             background: linear-gradient(135deg, #0284c7, #06b6d4);
             color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            border-radius: 6px;
-            padding: 6px 12px;
-            font-size: clamp(12px, 1.6dvh, 14px);
+            border: 1.5px solid rgba(255, 255, 255, 0.55);
+            border-radius: 7px;
+            padding: 7px 14px;
+            font-size: clamp(14px, 1.9dvh, 17px);
             font-weight: 900;
             cursor: pointer;
             flex-shrink: 0;
         }
-        .kh-detail-hero-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(4px, 0.9dvh, 8px); flex: 2.3; min-height: 0; }
+        .kh-detail-hero-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(5px, 1.0dvh, 9px); flex: 2.4; min-height: 0; }
         .kh-detail-card {
             background-color: var(--card-bg);
-            border: 1px solid rgba(6, 182, 212, 0.5);
-            border-radius: 6px;
-            padding: clamp(5px, 1dvh, 10px) clamp(7px, 1.2dvh, 12px);
+            border: 1.5px solid rgba(6, 182, 212, 0.6);
+            border-radius: 7px;
+            padding: clamp(6px, 1.1dvh, 11px) clamp(8px, 1.3dvh, 13px);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -1363,18 +1364,52 @@
             min-width: 0;
             overflow: hidden;
         }
-        .kh-detail-label { font-size: clamp(11px, 1.4dvh, 13px); font-weight: 800; color: var(--text-sub); display: flex; justify-content: space-between; align-items: center; }
-        .kh-detail-hero-val { font-size: clamp(22px, 3.6dvh, 30px); font-weight: 900; line-height: 1.05; color: #ffffff; white-space: nowrap; }
-        .kh-detail-prob-bar-bg { width: 100%; height: clamp(6px, 1dvh, 10px); background: rgba(0, 0, 0, 0.55); border-radius: 4px; overflow: hidden; border: 1px solid rgba(6, 182, 212, 0.3); }
+        .kh-detail-label {
+            font-size: clamp(13px, 1.75dvh, 17px);
+            font-weight: 900;
+            color: #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            line-height: 1.1;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .kh-detail-hero-val {
+            font-size: clamp(32px, 5.4dvh, 48px);
+            font-weight: 900;
+            line-height: 1.0;
+            color: #ffffff;
+            white-space: nowrap;
+            letter-spacing: -0.6px;
+        }
+        .kh-detail-prob-bar-bg { width: 100%; height: clamp(10px, 1.4dvh, 14px); background: rgba(0, 0, 0, 0.6); border-radius: 5px; overflow: hidden; border: 1px solid rgba(6, 182, 212, 0.45); }
         .kh-detail-prob-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0284c7, #06b6d4, #22d3ee); transition: width 0.12s ease-out; }
-        .kh-detail-sub-note { font-size: clamp(10px, 1.25dvh, 12px); color: var(--text-sub); font-weight: 700; white-space: nowrap; }
-        .kh-detail-metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: clamp(4px, 0.8dvh, 8px); flex: 3.1; min-height: 0; }
-        .kh-detail-metric-val { font-size: clamp(18px, 2.8dvh, 25px); font-weight: 900; color: #f0f4f8; line-height: 1.05; white-space: nowrap; }
-        .kh-detail-mini-bar { width: 100%; height: 4px; background: rgba(0, 0, 0, 0.5); border-radius: 2px; overflow: hidden; }
+        .kh-detail-sub-note {
+            font-size: clamp(13px, 1.7dvh, 16px);
+            color: #cbd5e1;
+            font-weight: 800;
+            white-space: nowrap;
+            line-height: 1.1;
+        }
+        .kh-detail-metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: clamp(5px, 0.9dvh, 9px); flex: 3.1; min-height: 0; }
+        .kh-detail-metrics-grid .kh-detail-label {
+            font-size: clamp(13px, 1.7dvh, 16px);
+        }
+        .kh-detail-metric-val {
+            font-size: clamp(26px, 4.4dvh, 40px);
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.0;
+            white-space: nowrap;
+            letter-spacing: -0.5px;
+        }
+        .kh-detail-mini-bar { width: 100%; height: clamp(6px, 0.9dvh, 9px); background: rgba(0, 0, 0, 0.55); border-radius: 3px; overflow: hidden; }
         .kh-detail-mini-fill { height: 100%; width: 0%; background: #06b6d4; transition: width 0.12s ease-out; }
-        .kh-detail-graph-card { background-color: var(--card-bg); border: 1px solid rgba(6, 182, 212, 0.5); border-radius: 6px; padding: clamp(4px, 0.8dvh, 8px); display: flex; flex-direction: column; flex: 3.4; min-height: 0; overflow: hidden; }
-        .kh-detail-graph-header { display: flex; justify-content: space-between; align-items: center; font-size: clamp(11px, 1.4dvh, 13px); font-weight: 800; color: #22d3ee; margin-bottom: 3px; flex-shrink: 0; }
-        .kh-detail-canvas { width: 100%; flex: 1; min-height: 0; background: #000000; border-radius: 4px; display: block; }
+        .kh-detail-graph-card { background-color: var(--card-bg); border: 1.5px solid rgba(6, 182, 212, 0.6); border-radius: 7px; padding: clamp(5px, 0.9dvh, 9px); display: flex; flex-direction: column; flex: 3.3; min-height: 0; overflow: hidden; }
+        .kh-detail-graph-header { display: flex; justify-content: space-between; align-items: center; font-size: clamp(13px, 1.7dvh, 16px); font-weight: 900; color: #22d3ee; margin-bottom: 4px; flex-shrink: 0; gap: 6px; }
+        #khDetailGraphNote { font-size: clamp(11px, 1.45dvh, 14px) !important; color: #cbd5e1 !important; font-weight: 800; white-space: nowrap; }
+        .kh-detail-canvas { width: 100%; flex: 1; min-height: 0; background: #000000; border-radius: 5px; display: block; }
 
         .save-format-list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
         .save-format-btn {
@@ -1519,7 +1554,7 @@
 
     <!-- コントロールパネル (第6カード / 2×7グリッドへ拡張) -->
     <div class="card-common controls-grid-section">
-        <div class="controls-grid-header">コントロールパネル (v10.0 Rev1.6)</div>
+        <div class="controls-grid-header">コントロールパネル (v10.0 Rev1.7)</div>
         <div class="seven-cols-container">
             <div class="col-item">
                 <span class="col-label" style="color:var(--text-main)">閾値</span>
@@ -1647,7 +1682,7 @@
     <!-- SPEC 解析レンズ モーダル -->
     <div class="modal-overlay" id="specModal">
         <div class="modal-header">
-            <div class="modal-title">SPEC 解析レンズ v10.0 Rev1.6</div>
+            <div class="modal-title">SPEC 解析レンズ v10.0 Rev1.7</div>
             <button class="btn-modal-close" id="btnModalClose">閉じる</button>
         </div>
         <div class="modal-content-scroll" id="specAlgoListContainer"></div>
@@ -4377,8 +4412,8 @@ initSpecModalUI();
 selectMainMode('fft', '1. FFT');
 </script>
 <script>
-/* === Vocal Analyzer Pro v10 Rev1.6 追加スクリプト（既存コード完全無改造・非破壊拡張） === */
-(function initV10Rev15Extensions() {
+/* === Vocal Analyzer Pro v10 Rev1.7 追加スクリプト（既存コード完全無改造・非破壊拡張） === */
+(function initV10Rev17Extensions() {
     if (Array.isArray(SPEC_ALGORITHMS)) {
         SPEC_ALGORITHMS.push({
             category: "3. ホーミー解析",
@@ -4580,55 +4615,60 @@ selectMainMode('fft', '1. FFT');
         const subh = Math.round(khoomeiState.smoothSubh);
         const hnrInt = Math.round(safeHnr);
 
-        const rawProb = Math.max(0, Math.min(100, sel * 0.30 + stab * 0.25 + hnrInt * 0.20 + focus * 0.15 + Math.min(100, subh * 1.1) * 0.10));
+        const rawProb = Math.max(0, Math.min(100, (sel * 0.34) + (focus * 0.28) + (stab * 0.22) + (hnrInt * 0.16) + (subh >= 35 ? 6 : 0)));
         khoomeiState.smoothProb += (rawProb - khoomeiState.smoothProb) * alpha;
         const prob = Math.round(khoomeiState.smoothProb);
 
-        let instantType = "Normal";
-        if (subh >= 52 && bestHz <= 2400) instantType = "Kargyraa";
-        else if (bestHz >= 2400 && sel >= 50 && focus >= 50 && prob >= 55) instantType = "Sygyt";
-        else if (bestHz >= 1000 && bestHz < 2600 && sel >= 42 && prob >= 48) instantType = "Khoomei";
-        else if (prob >= 42 && (sel >= 36 || subh >= 38)) instantType = "Mixed";
+        let rawType = "Normal";
+        const hasStrongOvertones = (sel >= 55 && focus >= 50 && prob >= 55);
+        const hasSubharmonic = (subh >= 42 && f0 <= 165);
+        const isHighWhistle = (bestHz >= 1800 && bestN >= 8 && focus >= 58);
 
-        if (instantType === khoomeiState.stableType) {
-            khoomeiState.candidateType = instantType;
-            khoomeiState.candidateHoldSec = 0;
-        } else if (instantType === khoomeiState.candidateType) {
-            khoomeiState.candidateHoldSec += safeDt;
-            if (khoomeiState.candidateHoldSec >= 0.25) {
-                khoomeiState.stableType = instantType;
+        if (hasSubharmonic && hasStrongOvertones) rawType = "Mixed";
+        else if (hasSubharmonic) rawType = "Kargyraa";
+        else if (isHighWhistle && prob >= 55) rawType = "Sygyt";
+        else if (prob >= 45) rawType = "Khoomei";
+
+        if (rawType === khoomeiState.stableType) khoomeiState.candidateHoldSec = 0;
+        else {
+            if (rawType === khoomeiState.candidateType) {
+                khoomeiState.candidateHoldSec += safeDt;
+                if (khoomeiState.candidateHoldSec >= 0.28) {
+                    khoomeiState.stableType = rawType;
+                    khoomeiState.candidateHoldSec = 0;
+                }
+            } else {
+                khoomeiState.candidateType = rawType;
                 khoomeiState.candidateHoldSec = 0;
             }
-        } else {
-            khoomeiState.candidateType = instantType;
-            khoomeiState.candidateHoldSec = 0;
         }
 
-        const finalType = khoomeiState.stableType;
-        let strengthLabel = finalType;
-        if (finalType === "Khoomei") strengthLabel = prob >= 75 ? "Strong Khoomei" : "Weak Khoomei";
+        let strengthLabel = "Normal";
+        if (khoomeiState.stableType === "Kargyraa") strengthLabel = "Kargyraa";
+        else if (khoomeiState.stableType === "Mixed") strengthLabel = "Mixed";
+        else if (khoomeiState.stableType === "Sygyt") strengthLabel = "Sygyt";
+        else if (prob >= 75) strengthLabel = "Strong Khoomei";
+        else if (prob >= 45) strengthLabel = "Weak Khoomei";
 
         const result = {
-            probability: prob,
-            type: finalType,
-            strengthLabel,
-            targetN: modeTargetN,
-            targetHz: bestHz,
-            selectivity: sel,
-            stability: stab,
-            hnr: hnrInt,
-            focus,
-            subharmonic: subh,
-            harmonics,
-            f0
+            prob, type: khoomeiState.stableType, strengthLabel,
+            targetOrder: bestN, targetHz: Math.round(bestHz), targetDb: Math.round(bestDb),
+            selectivity: sel, stability: stab, hnr: hnrInt, focus, subharmonic: subh,
+            f0: Math.round(f0), harmonics, modeTargetOrder: modeTargetN
         };
         khoomeiState.lastResult = result;
         return result;
     }
 
-    function updateKhoomeiPanel(result) {
-        if (!result) { resetKhoomeiPanel(); return; }
-        const style = getKhoomeiTypeStyle(result.strengthLabel);
+    function updateKhoomeiUI(res) {
+        if (!res) { resetKhoomeiPanel(); return; }
+        const styleInfo = getKhoomeiTypeStyle(res.strengthLabel);
+        const badge = document.getElementById("khStrengthBadge");
+        if (badge) {
+            badge.textContent = res.strengthLabel;
+            badge.style.color = styleInfo.color;
+            badge.style.textShadow = styleInfo.glow;
+        }
         const elProb = document.getElementById("khProb");
         const elType = document.getElementById("khType");
         const elTarget = document.getElementById("khTarget");
@@ -4637,445 +4677,519 @@ selectMainMode('fft', '1. FFT');
         const elHnr = document.getElementById("khHnr");
         const elFocus = document.getElementById("khFocus");
         const elSubh = document.getElementById("khSubh");
-        const elBadge = document.getElementById("khStrengthBadge");
 
-        if (elProb) elProb.textContent = `${result.probability}%`;
-        if (elType) { elType.textContent = result.type; elType.style.color = style.color; elType.style.textShadow = style.glow; }
-        if (elTarget) elTarget.textContent = `${result.targetN}n`;
-        if (elSel) elSel.textContent = `${result.selectivity}%`;
-        if (elStab) elStab.textContent = `${result.stability}%`;
-        if (elHnr) elHnr.textContent = `${result.hnr}%`;
-        if (elFocus) elFocus.textContent = `${result.focus}%`;
-        if (elSubh) elSubh.textContent = `${result.subharmonic}%`;
-        if (elBadge) { elBadge.textContent = result.strengthLabel; elBadge.style.color = style.color; elBadge.style.textShadow = style.glow; }
+        if (elProb) { elProb.textContent = `${res.prob}%`; elProb.style.color = styleInfo.color; }
+        if (elType) { elType.textContent = res.type; elType.style.color = styleInfo.color; }
+        if (elTarget) elTarget.textContent = `H${res.targetOrder}(${res.targetHz}Hz)`;
+        if (elSel) elSel.textContent = `${res.selectivity}%`;
+        if (elStab) elStab.textContent = `${res.stability}%`;
+        if (elHnr) elHnr.textContent = `${res.hnr}%`;
+        if (elFocus) elFocus.textContent = `${res.focus}%`;
+        if (elSubh) elSubh.textContent = `${res.subharmonic}%`;
     }
 
-    function drawKhoomeiAnalyzerView(dataArray, bufferLength, binHz, f0Val, threshold, khResult) {
-        if (!canvas || !ctx || !canvas.width || !canvas.height) return;
-        ctx.fillStyle = "#000000";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    function drawKhoomeiSpectrumOverlay(khRes, f0Val, binHz, bufferLength) {
+        if (!khRes || !canvas || !canvas.width || !canvas.height || f0Val < 65) return;
+        const minHz = 100, maxHzRange = maxDisplayHz;
+        if (khRes.targetHz < minHz || khRes.targetHz > maxHzRange) return;
 
-        const topMargin = 22, labelAreaHeight = 14;
+        const topMargin = 22, labelAreaHeight = 12;
         const graphHeight = canvas.height - topMargin - labelAreaHeight;
-        const leftMargin = 32, rightMargin = 8;
-        const plotWidth = Math.max(40, canvas.width - leftMargin - rightMargin);
+        if (graphHeight <= 10) return;
 
-        if (typeof drawDbAxisGrid === 'function') drawDbAxisGrid(graphHeight, topMargin);
-
-        const effectiveF0 = (f0Val >= 65 && f0Val <= 550) ? f0Val : 140;
-        const maxHarmonics = 30;
-        const colWidth = plotWidth / maxHarmonics;
-        const targetN = khResult ? khResult.targetN : 0;
-        const selRatio = khResult ? (khResult.selectivity / 100) : 0;
-
-        for (let n = 1; n <= maxHarmonics; n++) {
-            const targetHz = effectiveF0 * n;
-            const binIdx = Math.round(targetHz / binHz);
-            const db = (binIdx >= 0 && binIdx < bufferLength) ? dataArray[binIdx] : -120;
-            const h = (Math.max(0, db + 120) / 100) * graphHeight;
-            const y = topMargin + graphHeight - h;
-            const x = leftMargin + (n - 1) * colWidth;
-            const centerX = x + colWidth / 2;
-
-            const isTarget = (n === targetN && khResult && khResult.probability >= 35);
-            ctx.fillStyle = (n === 1) ? COLOR_F0 : (isTarget ? "#eab308" : getBandColor(targetHz));
-            ctx.fillRect(x + 1, y, Math.max(1.5, colWidth - 2), h);
-
-            if (isTarget) {
-                ctx.strokeStyle = "#ffffff";
-                ctx.lineWidth = 1.2;
-                ctx.strokeRect(x + 0.5, y, Math.max(2, colWidth - 1), h);
-                ctx.fillStyle = "#eab308";
-                ctx.font = "bold 8px sans-serif";
-                ctx.textAlign = "center";
-                ctx.fillText(`▼${n}n`, centerX, 11);
-            }
-
-            if (n === 1 || n % 5 === 0 || isTarget) {
-                ctx.fillStyle = isTarget ? "#eab308" : "#94a3b8";
-                ctx.font = "7px sans-serif";
-                ctx.textAlign = "center";
-                ctx.fillText(`${n}n`, centerX, canvas.height - labelAreaHeight - 2);
-            }
+        let targetX = -1;
+        if (fftSubMode === 'linear') {
+            targetX = 30 + ((khRes.targetHz / maxHzRange) * (canvas.width - 30));
+        } else {
+            const logMin = Math.log10(minHz), logMax = Math.log10(maxHzRange);
+            targetX = 30 + (((Math.log10(khRes.targetHz) - logMin) / (logMax - logMin)) * (canvas.width - 30));
         }
+        if (targetX < 30 || targetX > canvas.width) return;
 
-        if (khResult) {
-            const style = getKhoomeiTypeStyle(khResult.strengthLabel);
-            const boxW = 92, boxH = 26, boxX = canvas.width - boxW - 6, boxY = topMargin + 2;
-            ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
-            ctx.strokeStyle = style.color;
-            ctx.lineWidth = 1.2;
-            ctx.fillRect(boxX, boxY, boxW, boxH);
-            ctx.strokeRect(boxX, boxY, boxW, boxH);
+        const styleInfo = getKhoomeiTypeStyle(khRes.strengthLabel);
+        ctx.save();
+        ctx.strokeStyle = styleInfo.color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(targetX, topMargin);
+        ctx.lineTo(targetX, topMargin + graphHeight);
+        ctx.stroke();
+        ctx.setLineDash([]);
 
-            ctx.font = "bold 8px sans-serif";
-            ctx.fillStyle = style.color;
-            ctx.textAlign = "left";
-            ctx.fillText(`${khResult.strengthLabel}`, boxX + 4, boxY + 10);
+        const badgeText = `H${khRes.targetOrder} (${khRes.prob}%)`;
+        ctx.font = 'bold 8px sans-serif';
+        const textW = ctx.measureText(badgeText).width;
+        const boxW = textW + 8, boxH = 12;
+        const boxX = Math.min(canvas.width - boxW - 2, Math.max(32, targetX - boxW / 2));
+        const boxY = topMargin + 2;
 
-            ctx.font = "bold 7.5px sans-serif";
-            ctx.fillStyle = "#f0f4f8";
-            ctx.fillText(`Prob:${khResult.probability}% Sel:${Math.round(selRatio * 100)}%`, boxX + 4, boxY + 21);
-        }
+        ctx.fillStyle = 'rgba(11, 15, 25, 0.88)';
+        ctx.strokeStyle = styleInfo.color;
+        ctx.lineWidth = 1;
+        ctx.fillRect(boxX, boxY, boxW, boxH);
+        ctx.strokeRect(boxX, boxY, boxW, boxH);
 
-        ctx.fillStyle = "rgba(11, 15, 25, 0.9)";
+        ctx.fillStyle = styleInfo.color;
+        ctx.textAlign = 'center';
+        ctx.fillText(badgeText, boxX + boxW / 2, boxY + 9);
+        ctx.restore();
+    }
+
+    function drawKhoomeiAnalyzerMode(khRes, displayDataArray, bufferLength, binHz, threshold, f0HzVal, maxHz) {
+        drawHarmonicAxis(displayDataArray, bufferLength, binHz, threshold, f0HzVal, maxHz);
+        if (!canvas || !canvas.width || !canvas.height) return;
+
+        const labelAreaHeight = 14;
+        ctx.save();
+        ctx.fillStyle = 'rgba(11, 15, 25, 0.94)';
         ctx.fillRect(0, canvas.height - labelAreaHeight, canvas.width, labelAreaHeight);
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "6.5px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("H1(基音) 〜 H30 倍音次数分布 | 強調枠: 突出共鳴倍音 (Target)", canvas.width / 2, canvas.height - 3);
-    }
 
-    const khoomeiCardEl = document.getElementById('khoomeiCard');
-    const detailOverlay = document.getElementById('khoomeiDetailOverlay');
-    const btnBack = document.getElementById('btnKhDetailBack');
-    const detailCanvas = document.getElementById('khDetailCanvas');
-    const detailCtx = detailCanvas ? detailCanvas.getContext('2d', { alpha: false }) : null;
-
-    let isKhoomeiDetailOpen = false;
-    let lastDetailRenderTime = 0;
-
-    function getSourceStatusLabel() {
-        if (currentMode === 'MIC') return 'マイク解析中';
-        if (currentMode === 'REC') return '録音・解析中';
-        if (currentMode === 'TEST') return 'TEST音源解析中';
-        if (currentMode === 'FILE') return (audioElement && !audioElement.paused) ? '音声再生解析中' : 'ファイル一時停止中';
-        return '未解析 / 待機中';
-    }
-
-    function resizeDetailCanvas() {
-        if (!detailCanvas || !isKhoomeiDetailOpen) return;
-        const w = detailCanvas.clientWidth;
-        const h = detailCanvas.clientHeight;
-        if (w > 0 && h > 0 && (detailCanvas.width !== w || detailCanvas.height !== h)) {
-            detailCanvas.width = w;
-            detailCanvas.height = h;
+        if (khRes) {
+            const styleInfo = getKhoomeiTypeStyle(khRes.strengthLabel);
+            const maxHarmonics = 24;
+            const availableWidth = canvas.width - 30;
+            const colWidth = availableWidth / maxHarmonics;
+            if (khRes.targetOrder >= 1 && khRes.targetOrder <= maxHarmonics) {
+                const tx = 30 + ((khRes.targetOrder - 1) * colWidth);
+                ctx.strokeStyle = styleInfo.color;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(tx + 1, 22, Math.max(4, colWidth - 2), canvas.height - 34);
+            }
+            ctx.fillStyle = styleInfo.color;
+            ctx.font = 'bold 7.5px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(
+                `7-1. Khoomei Analyzer [${khRes.strengthLabel} | Prob:${khRes.prob}% | Target:H${khRes.targetOrder}(${khRes.targetHz}Hz) | Sel:${khRes.selectivity}% | Focus:${khRes.focus}%]`,
+                canvas.width / 2, canvas.height - 2
+            );
+        } else {
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 7.5px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText("7-1. Khoomei Analyzer [発声待機中: F0 65Hz〜550Hzで倍音選択性を解析]", canvas.width / 2, canvas.height - 2);
         }
+        ctx.restore();
     }
+
+    const khoomeiCard = document.getElementById("khoomeiCard");
+    const khoomeiDetailOverlay = document.getElementById("khoomeiDetailOverlay");
+    const btnKhDetailBack = document.getElementById("btnKhDetailBack");
+    const khDetailCanvas = document.getElementById("khDetailCanvas");
+    const khDetailCtx = khDetailCanvas ? khDetailCanvas.getContext("2d") : null;
+    let isKhoomeiDetailOpen = false;
 
     function openKhoomeiDetail() {
-        if (!detailOverlay) return;
+        if (!khoomeiDetailOverlay) return;
         isKhoomeiDetailOpen = true;
-        detailOverlay.classList.add('active');
-        detailOverlay.setAttribute('aria-hidden', 'false');
-        requestAnimationFrame(() => {
-            resizeDetailCanvas();
-            renderKhoomeiDetail(khoomeiState.lastResult, true);
-        });
+        khoomeiDetailOverlay.classList.add("active");
+        khoomeiDetailOverlay.setAttribute("aria-hidden", "false");
+        updateKhoomeiDetailScreen(khoomeiState.lastResult);
     }
 
     function closeKhoomeiDetail() {
-        if (!detailOverlay) return;
+        if (!khoomeiDetailOverlay) return;
         isKhoomeiDetailOpen = false;
-        detailOverlay.classList.remove('active');
-        detailOverlay.setAttribute('aria-hidden', 'true');
+        khoomeiDetailOverlay.classList.remove("active");
+        khoomeiDetailOverlay.setAttribute("aria-hidden", "true");
     }
 
-    if (khoomeiCardEl) {
-        khoomeiCardEl.addEventListener('click', (e) => { e.stopPropagation(); openKhoomeiDetail(); });
-        khoomeiCardEl.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openKhoomeiDetail(); }
+    if (khoomeiCard) {
+        khoomeiCard.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openKhoomeiDetail();
+        });
+        khoomeiCard.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openKhoomeiDetail();
+            }
         });
     }
-    if (btnBack) btnBack.addEventListener('click', (e) => { e.stopPropagation(); closeKhoomeiDetail(); });
-    window.addEventListener('resize', () => {
-        if (isKhoomeiDetailOpen) {
-            resizeDetailCanvas();
-            renderKhoomeiDetail(khoomeiState.lastResult, true);
+    if (btnKhDetailBack) {
+        btnKhDetailBack.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            closeKhoomeiDetail();
+        });
+    }
+
+    function drawKhoomeiDetailGraph(res) {
+        if (!khDetailCanvas || !khDetailCtx) return;
+        const rect = khDetailCanvas.getBoundingClientRect();
+        const w = Math.max(100, Math.floor(rect.width));
+        const h = Math.max(60, Math.floor(rect.height));
+        if (khDetailCanvas.width !== w || khDetailCanvas.height !== h) {
+            khDetailCanvas.width = w;
+            khDetailCanvas.height = h;
         }
-    });
+        khDetailCtx.fillStyle = "#000000";
+        khDetailCtx.fillRect(0, 0, w, h);
 
-    function drawDetailHarmonicChart(result) {
-        if (!detailCanvas || !detailCtx) return;
-        resizeDetailCanvas();
-        const w = detailCanvas.width, h = detailCanvas.height;
-        if (w <= 0 || h <= 0) return;
+        const padL = 36, padR = 12, padT = 18, padB = 22;
+        const gw = w - padL - padR;
+        const gh = h - padT - padB;
+        if (gw <= 20 || gh <= 20) return;
 
-        detailCtx.fillStyle = '#000000';
-        detailCtx.fillRect(0, 0, w, h);
-
-        const topPad = 14, bottomPad = 14, leftPad = 8, rightPad = 8;
-        const plotW = Math.max(20, w - leftPad - rightPad);
-        const plotH = Math.max(20, h - topPad - bottomPad);
-
-        detailCtx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
-        detailCtx.lineWidth = 1;
-        [0.25, 0.5, 0.75].forEach(r => {
-            const gy = topPad + plotH * r;
-            detailCtx.beginPath(); detailCtx.moveTo(leftPad, gy); detailCtx.lineTo(w - rightPad, gy); detailCtx.stroke();
+        khDetailCtx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+        khDetailCtx.lineWidth = 1;
+        khDetailCtx.font = "bold 11px sans-serif";
+        khDetailCtx.fillStyle = "#cbd5e1";
+        khDetailCtx.textAlign = "right";
+        [-20, -50, -80, -110].forEach(db => {
+            const norm = Math.max(0, Math.min(1, (db + 120) / 110));
+            const y = padT + gh - norm * gh;
+            khDetailCtx.beginPath();
+            khDetailCtx.moveTo(padL, y);
+            khDetailCtx.lineTo(padL + gw, y);
+            khDetailCtx.stroke();
+            khDetailCtx.fillText(`${db}`, padL - 4, y + 4);
         });
 
-        if (!result || !Array.isArray(result.harmonics) || result.harmonics.length === 0) {
-            detailCtx.fillStyle = '#64748b';
-            detailCtx.font = 'bold 12px sans-serif';
-            detailCtx.textAlign = 'center';
-            detailCtx.fillText('音声入力または再生を開始すると倍音分布を表示します', w / 2, h / 2 + 4);
-            return;
+        const maxBars = 30;
+        const barStep = gw / maxBars;
+        const harmonicMap = {};
+        if (res && Array.isArray(res.harmonics)) {
+            res.harmonics.forEach(item => { harmonicMap[item.n] = item; });
         }
+        const styleInfo = res ? getKhoomeiTypeStyle(res.strengthLabel) : { color: "#38bdf8" };
 
-        const maxN = 30, colW = plotW / maxN, targetN = result.targetN || 0;
-        const typeStyle = getKhoomeiTypeStyle(result.strengthLabel);
+        for (let n = 1; n <= maxBars; n++) {
+            const x = padL + (n - 1) * barStep;
+            const bw = Math.max(2, barStep - 2);
+            let db = -120;
+            if (n === 1 && res) db = Math.max(-120, Math.min(0, displayF0Db || -60));
+            else if (harmonicMap[n]) db = Math.max(-120, Math.min(0, harmonicMap[n].db));
 
-        const f0Norm = Math.max(0.15, Math.min(1.0, ((displayF0Db || -40) + 110) / 100));
-        const f0BarH = f0Norm * plotH;
-        detailCtx.fillStyle = COLOR_F0;
-        detailCtx.fillRect(leftPad + 1, topPad + plotH - f0BarH, Math.max(2, colW - 2), f0BarH);
+            const norm = Math.max(0, Math.min(1, (db + 120) / 110));
+            const bh = norm * gh;
+            const y = padT + gh - bh;
 
-        for (let i = 0; i < result.harmonics.length; i++) {
-            const item = result.harmonics[i];
-            if (item.n < 2 || item.n > maxN) continue;
-            const norm = Math.max(0.04, Math.min(1.0, (item.db + 110) / 100));
-            const barH = norm * plotH;
-            const x = leftPad + (item.n - 1) * colW;
-            const y = topPad + plotH - barH;
-
-            if (item.n === targetN) {
-                detailCtx.fillStyle = typeStyle.color;
-                detailCtx.fillRect(x + 0.5, y, Math.max(2.5, colW - 1), barH);
-                detailCtx.strokeStyle = '#ffffff';
-                detailCtx.lineWidth = 1.2;
-                detailCtx.strokeRect(x + 0.5, y, Math.max(2.5, colW - 1), barH);
-                detailCtx.fillStyle = typeStyle.color;
-                detailCtx.font = 'bold 10px sans-serif';
-                detailCtx.textAlign = 'center';
-                detailCtx.fillText(`▼${item.n}n`, x + colW / 2, Math.max(10, y - 3));
+            const isTarget = res && res.targetOrder === n;
+            if (isTarget) {
+                khDetailCtx.fillStyle = styleInfo.color;
+                khDetailCtx.fillRect(x, y, bw, bh);
+                khDetailCtx.strokeStyle = "#ffffff";
+                khDetailCtx.lineWidth = 1.5;
+                khDetailCtx.strokeRect(x - 0.5, padT, bw + 1, gh);
+                khDetailCtx.fillStyle = styleInfo.color;
+                khDetailCtx.font = "bold 12px sans-serif";
+                khDetailCtx.textAlign = "center";
+                khDetailCtx.fillText(`★H${n}`, x + bw / 2, padT - 4);
+            } else if (n === 1) {
+                khDetailCtx.fillStyle = "#3b82f6";
+                khDetailCtx.fillRect(x, y, bw, bh);
             } else {
-                detailCtx.fillStyle = 'rgba(148, 163, 184, 0.55)';
-                detailCtx.fillRect(x + 1, y, Math.max(1.5, colW - 2), barH);
+                khDetailCtx.fillStyle = "rgba(6, 182, 212, 0.55)";
+                khDetailCtx.fillRect(x, y, bw, bh);
             }
-        }
 
-        detailCtx.font = '9px sans-serif';
-        detailCtx.textAlign = 'center';
-        for (let n = 1; n <= maxN; n++) {
-            if (n === 1 || n % 5 === 0 || n === targetN) {
-                const cx = leftPad + (n - 1) * colW + colW / 2;
-                detailCtx.fillStyle = (n === targetN) ? typeStyle.color : '#94a3b8';
-                detailCtx.fillText(`${n}n`, cx, h - 3);
+            if (n === 1 || n % 5 === 0) {
+                khDetailCtx.fillStyle = "#cbd5e1";
+                khDetailCtx.font = "bold 11px sans-serif";
+                khDetailCtx.textAlign = "center";
+                khDetailCtx.fillText(`H${n}`, x + bw / 2, h - 5);
             }
         }
     }
 
-    function renderKhoomeiDetail(result, force = false) {
+    function updateKhoomeiDetailScreen(res) {
         if (!isKhoomeiDetailOpen) return;
-        const now = performance.now();
-        if (!force && (now - lastDetailRenderTime) < 50) return;
-        lastDetailRenderTime = now;
+        const srcBadge = document.getElementById("khDetailSourceBadge");
+        if (srcBadge) {
+            const subTxt = document.getElementById("statusSubWindow");
+            srcBadge.textContent = subTxt ? subTxt.textContent : currentMode;
+        }
+        const elProb = document.getElementById("khDetailProb");
+        const elProbRank = document.getElementById("khDetailProbRank");
+        const elProbBar = document.getElementById("khDetailProbBar");
+        const elType = document.getElementById("khDetailType");
+        const elF0Badge = document.getElementById("khDetailF0Badge");
+        const elStrengthNote = document.getElementById("khDetailStrengthNote");
+        const elTarget = document.getElementById("khDetailTarget");
+        const elTargetHz = document.getElementById("khDetailTargetHz");
+        const elSel = document.getElementById("khDetailSel");
+        const elSelBar = document.getElementById("khDetailSelBar");
+        const elStab = document.getElementById("khDetailStab");
+        const elStabBar = document.getElementById("khDetailStabBar");
+        const elHnr = document.getElementById("khDetailHnr");
+        const elHnrBar = document.getElementById("khDetailHnrBar");
+        const elFocus = document.getElementById("khDetailFocus");
+        const elFocusBar = document.getElementById("khDetailFocusBar");
+        const elSubh = document.getElementById("khDetailSubh");
+        const elSubhBar = document.getElementById("khDetailSubhBar");
 
-        const srcBadge = document.getElementById('khDetailSourceBadge');
-        if (srcBadge) srcBadge.textContent = getSourceStatusLabel();
-
-        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-        const setBar = (id, pct) => { const el = document.getElementById(id); if (el) el.style.width = `${Math.max(0, Math.min(100, pct))}%`; };
-
-        if (!result) {
-            setTxt('khDetailProb', '--%'); setBar('khDetailProbBar', 0); setTxt('khDetailProbRank', '未検出');
-            const elType = document.getElementById('khDetailType');
-            if (elType) { elType.textContent = '--'; elType.style.color = '#ffffff'; elType.style.textShadow = 'none'; }
-            setTxt('khDetailF0Badge', 'F0: --Hz'); setTxt('khDetailStrengthNote', '判定強度: 音声待機中');
-            setTxt('khDetailTarget', '--'); setTxt('khDetailTargetHz', '-- Hz');
-            setTxt('khDetailSel', '--%'); setBar('khDetailSelBar', 0);
-            setTxt('khDetailStab', '--%'); setBar('khDetailStabBar', 0);
-            setTxt('khDetailHnr', '--%'); setBar('khDetailHnrBar', 0);
-            setTxt('khDetailFocus', '--%'); setBar('khDetailFocusBar', 0);
-            setTxt('khDetailSubh', '--%'); setBar('khDetailSubhBar', 0);
-            setTxt('khDetailGraphNote', '解析データ待機中');
-            drawDetailHarmonicChart(null);
+        if (!res) {
+            if (elProb) { elProb.textContent = "--%"; elProb.style.color = "#ffffff"; }
+            if (elProbRank) elProbRank.textContent = "発声待機中";
+            if (elProbBar) elProbBar.style.width = "0%";
+            if (elType) { elType.textContent = "--"; elType.style.color = "#ffffff"; }
+            if (elF0Badge) elF0Badge.textContent = "F0: --Hz";
+            if (elStrengthNote) elStrengthNote.textContent = "判定強度: --";
+            if (elTarget) elTarget.textContent = "--";
+            if (elTargetHz) elTargetHz.textContent = "-- Hz";
+            if (elSel) elSel.textContent = "--%";
+            if (elSelBar) elSelBar.style.width = "0%";
+            if (elStab) elStab.textContent = "--%";
+            if (elStabBar) elStabBar.style.width = "0%";
+            if (elHnr) elHnr.textContent = "--%";
+            if (elHnrBar) elHnrBar.style.width = "0%";
+            if (elFocus) elFocus.textContent = "--%";
+            if (elFocusBar) elFocusBar.style.width = "0%";
+            if (elSubh) elSubh.textContent = "--%";
+            if (elSubhBar) elSubhBar.style.width = "0%";
+            drawKhoomeiDetailGraph(null);
             return;
         }
 
-        const style = getKhoomeiTypeStyle(result.strengthLabel);
-        setTxt('khDetailProb', `${result.probability}%`);
-        setBar('khDetailProbBar', result.probability);
-        setTxt('khDetailProbRank', result.probability >= 75 ? 'HIGH' : (result.probability >= 45 ? 'MID' : 'LOW'));
-
-        const elType = document.getElementById('khDetailType');
-        if (elType) { elType.textContent = result.type; elType.style.color = style.color; elType.style.textShadow = style.glow; }
-        setTxt('khDetailF0Badge', `F0: ${Math.round(result.f0)}Hz`);
-        setTxt('khDetailStrengthNote', `判定強度: ${result.strengthLabel}`);
-        setTxt('khDetailTarget', `${result.targetN}n`);
-        setTxt('khDetailTargetHz', `${Math.round(result.targetHz)} Hz`);
-        setTxt('khDetailSel', `${result.selectivity}%`); setBar('khDetailSelBar', result.selectivity);
-        setTxt('khDetailStab', `${result.stability}%`); setBar('khDetailStabBar', result.stability);
-        setTxt('khDetailHnr', `${result.hnr}%`); setBar('khDetailHnrBar', result.hnr);
-        setTxt('khDetailFocus', `${result.focus}%`); setBar('khDetailFocusBar', result.focus);
-        setTxt('khDetailSubh', `${result.subharmonic}%`); setBar('khDetailSubhBar', result.subharmonic);
-        setTxt('khDetailGraphNote', `Target: ${result.targetN}n (${Math.round(result.targetHz)}Hz) | ${globalPrePostMode}解析`);
-        drawDetailHarmonicChart(result);
+        const styleInfo = getKhoomeiTypeStyle(res.strengthLabel);
+        if (elProb) { elProb.textContent = `${res.prob}%`; elProb.style.color = styleInfo.color; }
+        if (elProbRank) {
+            elProbRank.textContent = res.prob >= 75 ? "HIGH" : (res.prob >= 45 ? "MID" : "LOW");
+            elProbRank.style.color = styleInfo.color;
+        }
+        if (elProbBar) { elProbBar.style.width = `${res.prob}%`; elProbBar.style.background = styleInfo.color; }
+        if (elType) { elType.textContent = res.type; elType.style.color = styleInfo.color; }
+        if (elF0Badge) elF0Badge.textContent = `F0: ${res.f0}Hz`;
+        if (elStrengthNote) elStrengthNote.textContent = `判定強度: ${res.strengthLabel}`;
+        if (elTarget) { elTarget.textContent = `H${res.targetOrder}`; elTarget.style.color = styleInfo.color; }
+        if (elTargetHz) elTargetHz.textContent = `${res.targetHz} Hz (${res.targetDb}dB)`;
+        if (elSel) elSel.textContent = `${res.selectivity}%`;
+        if (elSelBar) elSelBar.style.width = `${res.selectivity}%`;
+        if (elStab) elStab.textContent = `${res.stability}%`;
+        if (elStabBar) elStabBar.style.width = `${res.stability}%`;
+        if (elHnr) elHnr.textContent = `${res.hnr}%`;
+        if (elHnrBar) elHnrBar.style.width = `${res.hnr}%`;
+        if (elFocus) elFocus.textContent = `${res.focus}%`;
+        if (elFocusBar) elFocusBar.style.width = `${res.focus}%`;
+        if (elSubh) elSubh.textContent = `${res.subharmonic}%`;
+        if (elSubhBar) elSubhBar.style.width = `${res.subharmonic}%`;
+        drawKhoomeiDetailGraph(res);
     }
 
-    let lastKhMonitorTs = 0;
-    function v10KhoomeiMonitorLoop(ts) {
-        requestAnimationFrame(v10KhoomeiMonitorLoop);
-        const now = ts || performance.now();
-        const dt = lastKhMonitorTs > 0 ? Math.min(0.1, Math.max(0.004, (now - lastKhMonitorTs) * 0.001)) : (1.0 / 60.0);
-        lastKhMonitorTs = now;
+    const origMasterReset = masterReset;
+    masterReset = function() {
+        origMasterReset.apply(this, arguments);
+        resetKhoomeiState();
+        resetKhoomeiPanel();
+        if (isKhoomeiDetailOpen) updateKhoomeiDetailScreen(null);
+    };
 
+    const origDrawSpectrumLog = drawSpectrumLog;
+    drawSpectrumLog = function(dataArray, bufferLength, binHz, threshold, f0HzVal, maxHz) {
+        origDrawSpectrumLog.apply(this, arguments);
+        if (selectedMainMode === 'fft') {
+            drawKhoomeiSpectrumOverlay(khoomeiState.lastResult, f0HzVal, binHz, bufferLength);
+        }
+    };
+
+    const origDrawSpectrumLinear = drawSpectrumLinear;
+    drawSpectrumLinear = function(dataArray, bufferLength, binHz, threshold, f0HzVal, maxHz) {
+        origDrawSpectrumLinear.apply(this, arguments);
+        if (selectedMainMode === 'fft') {
+            drawKhoomeiSpectrumOverlay(khoomeiState.lastResult, f0HzVal, binHz, bufferLength);
+        }
+    };
+
+    const origDrawEnergyGravityMonitor = drawEnergyGravityMonitor;
+    drawEnergyGravityMonitor = function(dataArray, bufferLength, binHz, threshold, weights) {
+        if (selectedMainMode === 'khoomeiAnalyzer') {
+            drawKhoomeiAnalyzerMode(khoomeiState.lastResult, dataArray, bufferLength, binHz, threshold, f0HzValGlobal, maxHzGlobal);
+            return;
+        }
+        origDrawEnergyGravityMonitor.apply(this, arguments);
+    };
+
+    let lastKhFrameTime = performance.now();
+    function monitorKhoomeiTick(now) {
+        requestAnimationFrame(monitorKhoomeiTick);
         if (isFrozen) return;
+        const dt = Math.min(0.1, Math.max(0.004, (now - lastKhFrameTime) * 0.001));
+        lastKhFrameTime = now;
 
-        if (!analyser || currentMode === 'IDLE') {
+        if (currentMode === "IDLE" || !analyser) {
             if (khoomeiState.lastResult !== null) {
                 resetKhoomeiState();
                 resetKhoomeiPanel();
-                renderKhoomeiDetail(null, true);
             }
+            if (isKhoomeiDetailOpen) updateKhoomeiDetailScreen(null);
             return;
         }
 
         const bufferLength = analyser.frequencyBinCount;
-        const specBuf = new Float32Array(bufferLength);
-        analyser.getFloatFrequencyData(specBuf);
         const sampleRate = audioCtx ? audioCtx.sampleRate : 48000;
         const binHz = (sampleRate / 2) / bufferLength;
-        const peakSensEl = document.getElementById('fftPeakSens');
-        const threshold = parseFloat(threshSlider.value) + (peakSensEl ? parseFloat(peakSensEl.value) : 0);
+        const threshold = parseFloat(threshSlider.value) + parseFloat(fftPeakSens.value);
 
-        const res = analyzeKhoomei({
-            spectrum: specBuf,
-            f0: f0HzValGlobal,
+        const weightF0 = parseFloat(wF0.value);
+        const weightLowP = parseFloat(wLowP.value);
+        const weightHighP = parseFloat(wHighP.value);
+        const weightTwang = parseFloat(wTwang.value);
+        const weightOther = parseFloat(wOther.value);
+
+        const postSpectrum = new Float32Array(bufferLength);
+        if (prevSpectrumArray && prevSpectrumArray.length === bufferLength) {
+            for (let i = 0; i < bufferLength; i++) {
+                const hz = i * binHz;
+                let bw = 1.0;
+                if (hz <= 600) bw = weightF0;
+                else if (hz <= 1500) bw = weightLowP;
+                else if (hz <= 2500) bw = weightHighP;
+                else if (hz <= 6000) bw = weightTwang;
+                else bw = weightOther;
+
+                postSpectrum[i] = bw <= 0 ? -140 : Math.max(-140, prevSpectrumArray[i] + 10 * Math.log10(bw));
+            }
+        } else {
+            analyser.getFloatFrequencyData(postSpectrum);
+        }
+
+        const khRes = analyzeKhoomei({
+            spectrum: postSpectrum,
+            f0: displayF0Hz,
             f0Db: displayF0Db,
             hnr: displayHnrScore,
-            pitchHistory: pitchHistoryBuffer,
             binHz,
             bufferLength,
             threshold,
             maxHzLimit: maxDisplayHz,
-            timestamp: now,
             dt
         });
+        updateKhoomeiUI(khRes);
+        if (isKhoomeiDetailOpen) updateKhoomeiDetailScreen(khRes);
 
-        updateKhoomeiPanel(res);
-        renderKhoomeiDetail(res, false);
-
-        if (selectedMainMode === 'khoomeiAnalyzer') {
-            drawKhoomeiAnalyzerView(specBuf, bufferLength, binHz, f0HzValGlobal, threshold, res);
+        if (selectedMainMode === 'khoomeiAnalyzer' && canvas && canvas.width && canvas.height) {
+            drawKhoomeiAnalyzerMode(khRes, postSpectrum, bufferLength, binHz, threshold, displayF0Hz, displayMaxHz);
         }
     }
-    requestAnimationFrame(v10KhoomeiMonitorLoop);
+    requestAnimationFrame(monitorKhoomeiTick);
 
-    const saveFormatModal = document.getElementById('saveFormatModal');
-    const btnSaveFormatClose = document.getElementById('btnSaveFormatClose');
-    const saveFormatStatus = document.getElementById('saveFormatStatus');
+    /* === SAVEボタン: 複数フォーマット対応 (M4A / MP3 / WAV) === */
+    const saveFormatModal = document.getElementById("saveFormatModal");
+    const btnSaveFormatClose = document.getElementById("btnSaveFormatClose");
+    const saveFormatStatus = document.getElementById("saveFormatStatus");
+    let cachedSaveBlob = null;
 
-    if (btnSaveFormatClose && saveFormatModal) {
-        btnSaveFormatClose.addEventListener('click', () => saveFormatModal.classList.remove('active'));
+    function openSaveFormatModal(blob) {
+        cachedSaveBlob = blob;
+        if (saveFormatStatus) {
+            saveFormatStatus.textContent = "出力形式を選択してください（保存後も別形式で再保存できます）";
+            saveFormatStatus.style.color = "#38bdf8";
+        }
+        if (saveFormatModal) saveFormatModal.classList.add("active");
     }
 
-    async function getCurrentSavableAudioBlob() {
-        if (latestRecordedBlob && latestRecordedBlob.size > 0) return latestRecordedBlob;
-        if (lastFileObjectURL) {
-            try {
-                const res = await fetch(lastFileObjectURL);
-                const blob = await res.blob();
-                if (blob && blob.size > 0) return blob;
-            } catch (e) {}
-        }
-        return null;
+    function closeSaveFormatModal() {
+        if (saveFormatModal) saveFormatModal.classList.remove("active");
+    }
+
+    if (btnSaveFormatClose) {
+        btnSaveFormatClose.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            closeSaveFormatModal();
+        });
     }
 
     async function decodeBlobToAudioBuffer(blob) {
-        const arrayBuffer = await blob.arrayBuffer();
-        const TempAudioCtx = window.AudioContext || window.webkitAudioContext;
-        const tempCtx = new TempAudioCtx();
+        const arrayBuf = await blob.arrayBuffer();
+        const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
         try {
-            return await tempCtx.decodeAudioData(arrayBuffer);
+            return await tempCtx.decodeAudioData(arrayBuf);
         } finally {
             try { await tempCtx.close(); } catch (e) {}
         }
     }
 
     function encodeAudioBufferToWavBlob(audioBuffer) {
-        const numChannels = audioBuffer.numberOfChannels;
+        const numChannels = Math.min(2, audioBuffer.numberOfChannels || 1);
         const sampleRate = audioBuffer.sampleRate;
-        const numFrames = audioBuffer.length;
+        const length = audioBuffer.length;
         const bytesPerSample = 2;
         const blockAlign = numChannels * bytesPerSample;
-        const dataByteSize = numFrames * blockAlign;
-        const buffer = new ArrayBuffer(44 + dataByteSize);
+        const byteRate = sampleRate * blockAlign;
+        const dataSize = length * blockAlign;
+        const buffer = new ArrayBuffer(44 + dataSize);
         const view = new DataView(buffer);
 
         function writeStr(offset, str) {
             for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
         }
-
-        writeStr(0, 'RIFF');
-        view.setUint32(4, 36 + dataByteSize, true);
-        writeStr(8, 'WAVE');
-        writeStr(12, 'fmt ');
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + dataSize, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
         view.setUint32(16, 16, true);
         view.setUint16(20, 1, true);
         view.setUint16(22, numChannels, true);
         view.setUint32(24, sampleRate, true);
-        view.setUint32(28, sampleRate * blockAlign, true);
+        view.setUint32(28, byteRate, true);
         view.setUint16(32, blockAlign, true);
         view.setUint16(34, 16, true);
-        writeStr(36, 'data');
-        view.setUint32(40, dataByteSize, true);
+        writeStr(36, "data");
+        view.setUint32(40, dataSize, true);
 
-        const channels = [];
-        for (let ch = 0; ch < numChannels; ch++) channels.push(audioBuffer.getChannelData(ch));
-
+        const chData = [];
+        for (let c = 0; c < numChannels; c++) chData.push(audioBuffer.getChannelData(c));
         let offset = 44;
-        for (let i = 0; i < numFrames; i++) {
-            for (let ch = 0; ch < numChannels; ch++) {
-                const s = Math.max(-1, Math.min(1, channels[ch][i]));
+        for (let i = 0; i < length; i++) {
+            for (let c = 0; c < numChannels; c++) {
+                const s = Math.max(-1, Math.min(1, chData[c][i]));
                 view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
                 offset += 2;
             }
         }
-        return new Blob([buffer], { type: 'audio/wav' });
+        return new Blob([buffer], { type: "audio/wav" });
     }
 
     function encodeAudioBufferToMp3Blob(audioBuffer) {
-        if (typeof lamejs === 'undefined' || !lamejs.Mp3Encoder) {
-            throw new Error('MP3エンコーダ(lamejs)が読み込まれていません。ネットワーク接続をご確認ください。');
+        if (!window.lamejs || !window.lamejs.Mp3Encoder) {
+            throw new Error("MP3エンコーダ(lamejs)の読み込みが完了していません。");
         }
-        const numChannels = Math.min(2, audioBuffer.numberOfChannels);
+        const numChannels = Math.min(2, audioBuffer.numberOfChannels || 1);
         const sampleRate = audioBuffer.sampleRate;
-        const encoder = new lamejs.Mp3Encoder(numChannels, sampleRate, 192);
-        const leftF32 = audioBuffer.getChannelData(0);
-        const rightF32 = numChannels > 1 ? audioBuffer.getChannelData(1) : null;
-        const len = leftF32.length;
-
-        const leftI16 = new Int16Array(len);
-        const rightI16 = numChannels > 1 ? new Int16Array(len) : null;
+        const mp3encoder = new window.lamejs.Mp3Encoder(numChannels, sampleRate, 192);
+        const leftFloat = audioBuffer.getChannelData(0);
+        const rightFloat = numChannels > 1 ? audioBuffer.getChannelData(1) : leftFloat;
+        const len = leftFloat.length;
+        const leftInt16 = new Int16Array(len);
+        const rightInt16 = new Int16Array(len);
         for (let i = 0; i < len; i++) {
-            const l = Math.max(-1, Math.min(1, leftF32[i]));
-            leftI16[i] = l < 0 ? l * 0x8000 : l * 0x7FFF;
-            if (rightI16) {
-                const r = Math.max(-1, Math.min(1, rightF32[i]));
-                rightI16[i] = r < 0 ? r * 0x8000 : r * 0x7FFF;
+            const sl = Math.max(-1, Math.min(1, leftFloat[i]));
+            leftInt16[i] = sl < 0 ? sl * 0x8000 : sl * 0x7FFF;
+            if (numChannels > 1) {
+                const sr = Math.max(-1, Math.min(1, rightFloat[i]));
+                rightInt16[i] = sr < 0 ? sr * 0x8000 : sr * 0x7FFF;
             }
         }
-
-        const mp3Chunks = [];
-        const blockSize = 1152;
-        for (let i = 0; i < len; i += blockSize) {
-            const lChunk = leftI16.subarray(i, i + blockSize);
-            const buf = numChannels > 1
-                ? encoder.encodeBuffer(lChunk, rightI16.subarray(i, i + blockSize))
-                : encoder.encodeBuffer(lChunk);
-            if (buf.length > 0) mp3Chunks.push(buf);
+        const mp3Data = [];
+        const sampleBlockSize = 1152;
+        for (let i = 0; i < len; i += sampleBlockSize) {
+            const leftChunk = leftInt16.subarray(i, i + sampleBlockSize);
+            const mp3buf = numChannels > 1
+                ? mp3encoder.encodeBuffer(leftChunk, rightInt16.subarray(i, i + sampleBlockSize))
+                : mp3encoder.encodeBuffer(leftChunk);
+            if (mp3buf.length > 0) mp3Data.push(mp3buf);
         }
-        const flushBuf = encoder.flush();
-        if (flushBuf.length > 0) mp3Chunks.push(flushBuf);
-
-        return new Blob(mp3Chunks, { type: 'audio/mp3' });
+        const flushBuf = mp3encoder.flush();
+        if (flushBuf.length > 0) mp3Data.push(flushBuf);
+        return new Blob(mp3Data, { type: "audio/mp3" });
     }
 
-    async function triggerBlobDownloadOrShare(outBlob, fileName) {
+    async function downloadOrShareAudioBlob(outBlob, fileName, title) {
         const downloadFile = new File([outBlob], fileName, { type: outBlob.type });
         if (navigator.canShare && navigator.canShare({ files: [downloadFile] })) {
             try {
-                await navigator.share({ files: [downloadFile], title: '録音データ保存' });
+                await navigator.share({ files: [downloadFile], title });
                 return;
             } catch (err) {
-                if (err && err.name === 'AbortError') return;
+                if (err.name === "AbortError") return;
             }
         }
         const url = URL.createObjectURL(outBlob);
-        const a = document.createElement('a');
-        a.style.display = 'none';
+        const a = document.createElement("a");
+        a.style.display = "none";
         a.href = url;
         a.download = fileName;
         document.body.appendChild(a);
@@ -5086,72 +5200,72 @@ selectMainMode('fft', '1. FFT');
         }, 300);
     }
 
-    if (btnFileSave && saveFormatModal) {
-        btnFileSave.addEventListener('click', async (e) => {
-            e.stopImmediatePropagation();
-            e.preventDefault();
-            if (currentMode === 'REC') {
-                alert('録音中です。先に「STOP」で録音を停止してから保存してください。');
-                return;
+    async function executeFormattedSave(fmt) {
+        if (!cachedSaveBlob || cachedSaveBlob.size === 0) {
+            alert("保存対象の音声データが見つかりません。");
+            return;
+        }
+        const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, "-");
+        try {
+            if (saveFormatStatus) {
+                saveFormatStatus.textContent = `${fmt.toUpperCase()} 形式へ変換・保存準備中...`;
+                saveFormatStatus.style.color = "#eab308";
             }
-            const sourceBlob = await getCurrentSavableAudioBlob();
-            if (!sourceBlob) {
-                alert('保存する音声データがありません。録音またはファイルを開いてください。');
-                return;
+            if (fmt === "m4a") {
+                const srcMime = (cachedSaveBlob.type || "").toLowerCase();
+                if (!srcMime.includes("mp4") && !srcMime.includes("aac") && !srcMime.includes("m4a")) {
+                    throw new Error("現在の環境で録音された元データ(" + (srcMime || "不明") + ")はAAC/MP4ではないため、拡張子偽装のM4A保存を行いません。MP3またはWAVを選択してください。");
+                }
+                const m4aBlob = new Blob([cachedSaveBlob], { type: "audio/mp4" });
+                await downloadOrShareAudioBlob(m4aBlob, `VocalRec_${timestamp}.m4a`, "録音データ保存 (M4A)");
+            } else if (fmt === "wav") {
+                const audioBuf = await decodeBlobToAudioBuffer(cachedSaveBlob);
+                const wavBlob = encodeAudioBufferToWavBlob(audioBuf);
+                await downloadOrShareAudioBlob(wavBlob, `VocalRec_${timestamp}.wav`, "録音データ保存 (WAV)");
+            } else if (fmt === "mp3") {
+                const audioBuf = await decodeBlobToAudioBuffer(cachedSaveBlob);
+                const mp3Blob = encodeAudioBufferToMp3Blob(audioBuf);
+                await downloadOrShareAudioBlob(mp3Blob, `VocalRec_${timestamp}.mp3`, "録音データ保存 (MP3)");
             }
             if (saveFormatStatus) {
-                saveFormatStatus.textContent = `元データ形式: ${sourceBlob.type || 'audio'} / 形式を選択してください`;
+                saveFormatStatus.textContent = `${fmt.toUpperCase()} 出力完了（続けて別形式でも保存できます）`;
+                saveFormatStatus.style.color = "#10b981";
             }
-            saveFormatModal.classList.add('active');
-        }, true);
+        } catch (err) {
+            console.error("Audio format export error:", err);
+            if (saveFormatStatus) {
+                saveFormatStatus.textContent = `変換エラー: ${err.message || "変換に失敗しました"}`;
+                saveFormatStatus.style.color = "#ef4444";
+            }
+            alert(`音声データの変換・保存に失敗しました。\n${err.message || ""}`);
+        }
     }
 
-    document.querySelectorAll('.save-format-btn').forEach(btn => {
-        btn.addEventListener('click', async () => {
-            const fmt = btn.dataset.saveFmt;
-            const sourceBlob = await getCurrentSavableAudioBlob();
-            if (!sourceBlob) {
-                alert('保存する音声データが見つかりません。');
-                saveFormatModal.classList.remove('active');
-                return;
-            }
-
-            const stamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
-            try {
-                if (saveFormatStatus) saveFormatStatus.textContent = `${fmt.toUpperCase()} 形式へ変換中...`;
-                let outBlob = null;
-                let fileName = '';
-
-                if (fmt === 'm4a') {
-                    const srcType = (sourceBlob.type || '').toLowerCase();
-                    if (!srcType.includes('mp4') && !srcType.includes('aac') && !srcType.includes('m4a')) {
-                        alert(`現在の録音コンテナ(${sourceBlob.type || '不明'})はM4A(AAC/MP4)ではないため、M4A形式では出力できません。WAVまたはMP3を選択してください。`);
-                        if (saveFormatStatus) saveFormatStatus.textContent = 'M4A非対応コンテナです（WAV / MP3 を選択してください）';
-                        return;
-                    }
-                    outBlob = new Blob([sourceBlob], { type: 'audio/mp4' });
-                    fileName = `VocalRec_${stamp}.m4a`;
-                } else if (fmt === 'wav') {
-                    const audioBuf = await decodeBlobToAudioBuffer(sourceBlob);
-                    outBlob = encodeAudioBufferToWavBlob(audioBuf);
-                    fileName = `VocalRec_${stamp}.wav`;
-                } else if (fmt === 'mp3') {
-                    const audioBuf = await decodeBlobToAudioBuffer(sourceBlob);
-                    outBlob = encodeAudioBufferToMp3Blob(audioBuf);
-                    fileName = `VocalRec_${stamp}.mp3`;
-                }
-
-                if (!outBlob || outBlob.size === 0) throw new Error('変換後のデータが空です。');
-
-                saveFormatModal.classList.remove('active');
-                await triggerBlobDownloadOrShare(outBlob, fileName);
-            } catch (err) {
-                console.error('Save format conversion error:', err);
-                alert(`${fmt.toUpperCase()} 形式での保存に失敗しました: ${err.message || err}`);
-                if (saveFormatStatus) saveFormatStatus.textContent = '変換エラーが発生しました';
-            }
+    document.querySelectorAll(".save-format-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const fmt = btn.getAttribute("data-save-fmt");
+            if (fmt) executeFormattedSave(fmt);
         });
     });
+
+    if (btnFileSave) {
+        btnFileSave.addEventListener("click", async (e) => {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            let targetBlob = latestRecordedBlob;
+            if (!targetBlob && lastFileObjectURL) {
+                try {
+                    const res = await fetch(lastFileObjectURL);
+                    targetBlob = await res.blob();
+                } catch (err) {}
+            }
+            if (!targetBlob || targetBlob.size === 0) {
+                alert("保存する音声データがありません。録音またはファイルを開いてください。");
+                return;
+            }
+            openSaveFormatModal(targetBlob);
+        }, true);
+    }
 })();
 </script>
 </body>
