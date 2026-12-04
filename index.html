@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Vocal Analyzer Pro v10.0 (Rev2.9)</title>
+    <title>Vocal Analyzer Pro v10.0 (Rev2.953)</title>
     <!-- HTML全体を高画質キャプチャするための外部ライブラリ -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
@@ -312,12 +312,14 @@
             box-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
         }
 
-        /* カード5 POST解析時の赤枠表示 */
-        .spectrum-card.post-active {
+        /* カード5・カード3(Khoomei) POST解析時の赤枠表示 */
+        .spectrum-card.post-active,
+        .khoomei-card.post-active {
             border-color: #ef4444 !important;
             box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
         }
-        .spectrum-card.post-active.clickable-fft:hover {
+        .spectrum-card.post-active.clickable-fft:hover,
+        .khoomei-card.post-active:hover {
             border-color: #f87171 !important;
             box-shadow: 0 0 10px rgba(239, 68, 68, 0.75);
         }
@@ -793,6 +795,29 @@
             cursor: not-allowed;
         }
 
+        /* Rev2.94 Added: 録音管理ボタン（ファイルプレーヤー領域内） */
+        .btn-recmgr-open {
+            width: 46px;
+            min-width: 44px;
+            height: 100%;
+            flex-shrink: 0;
+            padding: 0 2px;
+            font-size: 0.52rem;
+            line-height: 1.15;
+            font-weight: 900;
+            background-color: #0284c7;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-recmgr-open:active { background-color: #0369a1; }
+
         .file-player-right {
             flex: 1;
             display: flex;
@@ -814,7 +839,7 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 130px;
+            max-width: 84px;
             font-weight: 700;
             color: var(--text-main);
         }
@@ -1341,6 +1366,11 @@
             white-space: nowrap;
             flex-shrink: 0;
         }
+        .kh-detail-mode-badge.is-post {
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.25);
+            border-color: #ef4444;
+        }
         .kh-detail-back-btn {
             background: linear-gradient(135deg, #0284c7, #06b6d4);
             color: #ffffff;
@@ -1721,7 +1751,7 @@
     <div class="card3-split-row">
     <div class="card-common ratio-card">
         <div class="card3-top-meta">
-            <span style="font-size: 0.56rem; font-weight: 900; color: var(--text-sub);">口・喉共鳴比率</span>
+            <span style="font-size: 0.56rem; font-weight: 900; color: var(--text-sub);">周波数帯域エネルギー比率</span>
             <span class="post-analysis-badge">POST解析</span>
         </div>
         <div class="ratio-header">
@@ -1735,7 +1765,7 @@
     </div>
     <div class="card-common khoomei-card" id="khoomeiCard" role="button" tabindex="0" title="タップしてホーミー詳細解析を開く">
         <div class="khoomei-header">
-            <span class="khoomei-title-group" title="音響特徴に基づく参考指標（未校正スコア）"><span class="khoomei-title-txt">Khoomei</span><span class="post-analysis-badge">POST解析</span><span class="khoomei-tap-hint">▶詳細</span></span>
+            <span class="khoomei-title-group" title="音響特徴に基づく参考指標（未校正スコア）"><span class="khoomei-title-txt">Khoomei</span><span class="spec-analysis-badge" id="specAnalysisBadgeKh">PRE解析</span><span class="khoomei-tap-hint">▶詳細</span></span>
             <span id="khStrengthBadge" style="color: #38bdf8; font-weight: 900; font-size: 0.58rem; flex-shrink: 0;">--</span>
         </div>
         <div class="khoomei-grid">
@@ -1804,7 +1834,7 @@
 
     <!-- コントロールパネル (第6カード / 2×7グリッドへ拡張) -->
     <div class="card-common controls-grid-section">
-        <div class="controls-grid-header">コントロールパネル (v10.0 Rev2.9)</div>
+        <div class="controls-grid-header">コントロールパネル (v10.0 Rev2.953)</div>
         <div class="seven-cols-container">
             <div class="col-item">
                 <span class="col-label" style="color:var(--text-main)">閾値</span>
@@ -1915,6 +1945,7 @@
     <!-- 音声ファイルプレイヤーコントロール -->
     <div class="card-common file-player-card" id="filePlayerCard">
         <button class="btn-audio-play-large" id="btnFilePlay" disabled>再生</button>
+        <button type="button" class="btn-recmgr-open" id="btnRecMgrOpen" title="保存済み録音の一覧・再生・名称変更・削除">録音<br>管理</button>
         <div class="file-player-right">
             <div class="file-controls-row">
                 <input type="range" class="seek-slider" id="seekSlider" min="0" max="100" value="0" step="0.1" disabled>
@@ -1929,10 +1960,56 @@
         </div>
     </div>
 
+    <!-- Rev2.93 Added: 録音管理・波形モーダル（メイン画面のカード配置は変更しない。ファイル名表示のタップで開く） -->
+    <div class="modal-overlay" id="recManagerModal">
+        <div class="modal-header">
+            <div class="modal-title" style="color:#38bdf8;">録音管理・波形 (Rev2.953)</div>
+            <button type="button" class="btn-modal-close" id="btnRecMgrClose">閉じる</button>
+        </div>
+        <div class="modal-content-scroll" style="gap:8px;">
+            <div id="rmStatus" style="font-size:0.62rem;font-weight:800;color:#38bdf8;min-height:1em;"></div>
+            <div id="rmList" style="max-height:26vh;min-height:60px;overflow-y:auto;border:1px solid var(--card-border);border-radius:6px;padding:4px;display:flex;flex-direction:column;gap:4px;"></div>
+            <div id="rmDetail" style="display:none;border:1px solid rgba(56,189,248,0.45);border-radius:6px;padding:6px;flex-direction:column;gap:6px;">
+                <div id="rmInfo" style="font-size:0.58rem;line-height:1.45;color:#cbd5e1;word-break:break-all;"></div>
+                <div style="display:flex;gap:4px;">
+                    <input type="text" id="rmName" maxlength="80" style="flex:1;min-width:0;font-size:16px;padding:6px;border-radius:4px;border:1px solid #334155;background:#0f172a;color:#fff;" placeholder="録音名">
+                    <button type="button" class="btn-modal-close" id="rmBtnRename" style="background:#0284c7;min-height:40px;">名称保存</button>
+                </div>
+                <div style="display:flex;gap:4px;">
+                    <textarea id="rmMemo" rows="2" maxlength="1000" style="flex:1;min-width:0;font-size:16px;padding:6px;border-radius:4px;border:1px solid #334155;background:#0f172a;color:#fff;resize:none;" placeholder="メモ"></textarea>
+                    <button type="button" class="btn-modal-close" id="rmBtnMemo" style="background:#0284c7;min-height:40px;">メモ保存</button>
+                </div>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                    <button type="button" class="btn-modal-close" id="rmBtnPlay" style="background:#059669;min-height:44px;flex:1;">▶ 再生</button>
+                    <button type="button" class="btn-modal-close" id="rmBtnLoad" style="background:#7c3aed;min-height:44px;flex:1;">メイン再生へ読込</button>
+                    <button type="button" class="btn-modal-close" id="rmBtnDelete" style="min-height:44px;flex:1;">削除</button>
+                </div>
+                <canvas id="rmWaveCanvas" style="width:100%;height:84px;background:#020617;border-radius:4px;touch-action:none;"></canvas>
+                <div style="display:flex;gap:4px;align-items:center;">
+                    <button type="button" class="btn-modal-close" id="rmZoomOut" style="background:#475569;min-height:40px;min-width:44px;">－</button>
+                    <input type="range" id="rmPan" min="0" max="1000" value="0" style="flex:1;min-width:0;">
+                    <button type="button" class="btn-modal-close" id="rmZoomIn" style="background:#475569;min-height:40px;min-width:44px;">＋</button>
+                    <span id="rmTime" style="font-size:0.58rem;font-weight:800;color:#cbd5e1;min-width:84px;text-align:right;">00:00 / 00:00</span>
+                </div>
+                <div id="rmSegs" style="font-size:0.56rem;line-height:1.4;color:#94a3b8;"></div>
+            </div>
+            <div style="border:1px solid var(--card-border);border-radius:6px;padding:6px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                    <span style="font-size:0.62rem;font-weight:900;color:#10b981;">① 時間波形 Oscillogram（直近約30ms・正負の振幅）</span>
+                    <button type="button" class="btn-modal-close" id="rmLiveToggle" style="background:#059669;min-height:36px;">停止</button>
+                </div>
+                <canvas id="rmLiveCanvas" style="width:100%;height:72px;background:#020617;border-radius:4px;"></canvas>
+                <div id="rmLiveNote" style="font-size:0.54rem;color:#94a3b8;margin-top:2px;">マイク/REC/ファイル再生中のみ表示されます。縦軸は表示専用の自動ゲイン（相対表示）。FFT等の解析ループとは独立して描画します。</div>
+                <div style="font-size:0.62rem;font-weight:900;color:#f59e0b;margin:6px 0 2px;">② 音量包絡線 Amplitude Envelope（直近約12秒・フレームごとの最大振幅）</div>
+                <canvas id="rmEnvCanvas" style="width:100%;height:48px;background:#020617;border-radius:4px;"></canvas>
+            </div>
+        </div>
+    </div>
+
     <!-- SPEC 解析レンズ モーダル -->
     <div class="modal-overlay" id="specModal">
         <div class="modal-header">
-            <div class="modal-title">SPEC 解析レンズ v10.0 Rev2.9</div>
+            <div class="modal-title">SPEC 解析レンズ v10.0 Rev2.953</div>
             <button class="btn-modal-close" id="btnModalClose">閉じる</button>
         </div>
         <div class="modal-content-scroll" id="specAlgoListContainer"></div>
@@ -1949,7 +2026,7 @@
                 <div class="setting-title">基本の使い方</div>
                 <div class="setting-row" style="flex-direction:column; align-items:flex-start; gap:4px; font-size:0.5rem; color:var(--text-sub);">
                     <span>1. **START** ボタンを押してマイク解析を開始します。</span>
-                    <span>2. 発声すると、基音(F0)や口・喉の共鳴比率がリアルタイムで表示されます。</span>
+                    <span>2. 発声すると、基音(F0)や周波数帯域のエネルギー比率（器官別の寄与率ではありません）がリアルタイムで表示されます。</span>
                     <span>3. **SPEC** ボタンやグラフカードタップで様々な解析モードや設定に切り替えられます。</span>
                     <span>4. **BGM** や **太鼓** ボタンで練習用の伴奏やメトロノームを鳴らせます。</span>
                 </div>
@@ -2175,7 +2252,7 @@
                 <div class="kh-detail-mini-bar"><div class="kh-detail-mini-fill" id="khDetailSelBar"></div></div>
             </div>
             <div class="kh-detail-card">
-                <div class="kh-detail-label"><span>F0安定度 (Stability)</span><span id="khDetailHnrVal" style="color:#94a3b8;">HNR --</span></div>
+                <div class="kh-detail-label"><span>F0安定度 (Stability)</span><span id="khDetailHnrVal" style="color:#94a3b8;">純度(独自) --</span></div>
                 <div class="kh-detail-metric-val" id="khDetailStab">--%</div>
                 <div class="kh-detail-mini-bar"><div class="kh-detail-mini-fill" id="khDetailStabBar"></div></div>
             </div>
@@ -2364,7 +2441,7 @@ const SPEC_ALGORITHMS = [
             }
         ],
         items: [
-            { id: "harmonicClarity", name: "5. 倍音純度・クリアネス (HNR) 解析", desc: "目的の整数倍音とノイズ成分を分離<br><span class='desc-block'>合格基準: 85%以上 (プロ基準)</span>" },
+            { id: "harmonicClarity", name: "5. 倍音純度・クリアネス (独自指標・標準HNRではない) 解析", desc: "目的の整数倍音とノイズ成分を分離<br><span class='desc-block'>合格基準: 85%以上 (プロ基準)</span>" },
             { id: "energyGravity", name: "6. 声の重心・エネルギー密度モニター", desc: "スペクトル重心モニター<br><span class='desc-block'>理想重心目安: 1.5kHz〜3.0kHz</span>" }
         ]
     }
@@ -2377,6 +2454,24 @@ let sonoAxisMode = "log";
 let sonoTimeWindowSec = 5.0;  
 let globalPrePostMode = "PRE"; 
 
+/* Rev2.93 Added: F0解析の共通設定（Engine A・メイン画面F0表示・プロファイル検証が同じ値を参照。window.VAP_F0_CONFIG から変更可能） */
+const VAP_F0_CONFIG = { minHz: 100, maxHz: 550, confHigh: 0.60, confMin: 0.25, holdMs: 400,
+    /* Rev2.94 Added: Khoomei Intelligence Engineが評価に使うF0状態。既定は「HIGH CONFIDENCEのみ」。LOW/HELDは評価不能扱い（下記をtrueにすると従来のRev2.93に近い動作） */
+    khoomeiUseLowConf: false, khoomeiUseHeld: false };
+window.VAP_F0_CONFIG = VAP_F0_CONFIG;
+/* 共通F0結果: Engine A の最終結果を status 付きで配信。status = high | low | octave | ambiguous | unvoiced */
+window.VapSharedF0 = { f0: 0, confidence: 0, status: 'unvoiced', rawStatus: 'unvoiced', held: false, yinF0: 0, fftHarmF0: 0, candF0: 0, candSource: '', source: 'none', t: -1e9 };
+/* Rev2.94 Added: アプリ全体のF0参照口。確定値(HIGH/LOW)と保持値(HELD)のみ f0 に入る。OCTAVE ERROR/AMBIGUOUS/UNVOICED では f0=0（候補値は cand のみ） */
+function vapGetSharedF0(nowMs) {
+    const S = window.VapSharedF0;
+    if (!(nowMs - S.t < 500)) return { fresh: false, f0: 0, cand: 0, status: 'unvoiced', confidence: 0, held: false, source: 'none' };
+    return { fresh: true, f0: S.f0 > 0 ? S.f0 : 0, cand: S.candF0 || 0, status: S.status, confidence: S.confidence, held: S.held, source: S.source };
+}
+function vapF0StatusShort(engA) {
+    const st = engA && engA.f0Status;
+    const map = { high: 'HIGH', low: 'LOW', octave: 'OCTAVE ERR', ambiguous: 'AMBIGUOUS', range: 'RANGE LIMIT', unvoiced: 'UNVOICED', held: 'HELD' };
+    return map[st] || 'UNVOICED';
+}
 let currentMode = "IDLE"; 
 let isFrozen = false;        
 
@@ -2406,6 +2501,130 @@ let recordingSession = {
     durationSec: null
 };
 window.__vapRecordingSession = recordingSession;
+
+/* ========================================================================
+   Rev2.92 Added: 録音の永続保存（IndexedDB）
+   DB: vap_recordings (version 1) / store: recordings (keyPath: id, index: savedAt)
+   レコード: { id, name, memo, savedAt, updatedAt, startedAt, endedAt, durationSec, mimeType, sizeBytes,
+               sampleRate, mode, analysis(録音終了時点の直近フレーム要約), blob }
+   ・保存完了は transaction.oncomplete を待ってから通知（途中で完了表示を出さない）
+   ・保存前に空き容量を estimate() で確認。localStorageの既存データには一切触れない
+   ・将来のスキーマ変更は onupgradeneeded の oldVersion 分岐で移行する
+   ======================================================================== */
+const RecStore = (function () {
+    const DB_NAME = 'vap_recordings', DB_VER = 1, STORE = 'recordings';
+    let dbp = null;
+    function open() {
+        if (dbp) return dbp;
+        dbp = new Promise((res, rej) => {
+            if (!window.indexedDB) { rej(new Error('このブラウザではIndexedDBが使用できません')); return; }
+            let rq;
+            try { rq = indexedDB.open(DB_NAME, DB_VER); } catch (e) { rej(e); return; }
+            rq.onupgradeneeded = (ev) => {
+                const db = rq.result;
+                if (ev.oldVersion < 1) { const s = db.createObjectStore(STORE, { keyPath: 'id' }); s.createIndex('savedAt', 'savedAt'); }
+            };
+            rq.onsuccess = () => { const db = rq.result; db.onversionchange = () => { db.close(); dbp = null; }; res(db); };
+            rq.onerror = () => rej(rq.error || new Error('IndexedDBを開けません'));
+            rq.onblocked = () => rej(new Error('IndexedDBが他のタブで使用中のため開けません'));
+        });
+        dbp.catch(() => { dbp = null; });
+        return dbp;
+    }
+    function run(mode, fn) {
+        return open().then(db => new Promise((res, rej) => {
+            let t, out;
+            try { t = db.transaction(STORE, mode); out = fn(t.objectStore(STORE), t); } catch (e) { rej(e); return; }
+            t.oncomplete = () => res(out && typeof out === 'object' && 'result' in out ? out.result : out);
+            t.onerror = () => rej(t.error || new Error('IndexedDBエラー'));
+            t.onabort = () => rej(t.error || new Error('IndexedDBトランザクションが中断されました'));
+        }));
+    }
+    async function estimate() {
+        if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); return { usage: e.usage || 0, quota: e.quota || 0 }; }
+        return null;
+    }
+    async function save(rec) {
+        const est = await estimate().catch(() => null);
+        if (est && est.quota > 0 && (est.quota - est.usage) < rec.blob.size * 1.1) throw new Error('保存容量が不足しています');
+        try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
+        await run('readwrite', (st) => { st.put(rec); });
+        return rec.id;
+    }
+    async function list() {
+        const all = await run('readonly', (st) => st.getAll());
+        return (all || []).sort((a, b) => (a.savedAt < b.savedAt ? 1 : -1));
+    }
+    function get(id) { return run('readonly', (st) => st.get(id)); }
+    function remove(id) { return run('readwrite', (st) => { st.delete(id); }); }
+    function update(id, patch) { // 名前変更・メモ追加（読み取り→更新を同一トランザクション内で実施）
+        return open().then(db => new Promise((res, rej) => {
+            const t = db.transaction(STORE, 'readwrite'); const st = t.objectStore(STORE);
+            let missing = false;
+            const g = st.get(id);
+            g.onsuccess = () => {
+                if (!g.result) { missing = true; try { t.abort(); } catch (e) {} return; }
+                const allowed = {};
+                if (typeof patch.name === 'string') allowed.name = patch.name;
+                if (typeof patch.memo === 'string') allowed.memo = patch.memo;
+                st.put(Object.assign(g.result, allowed, { updatedAt: new Date().toISOString() }));
+            };
+            t.oncomplete = () => res(true);
+            t.onerror = () => rej(t.error || new Error('IndexedDBエラー'));
+            t.onabort = () => rej(missing ? new Error('対象の録音が見つかりません') : (t.error || new Error('中断されました')));
+        }));
+    }
+    return { open, save, list, get, remove, update, estimate };
+})();
+window.VocalRecStore = RecStore;
+
+let restoredRecordingMeta = null;
+function showStoreToast(text, isError) {
+    let el = document.getElementById('vapStoreToast');
+    if (!el) {
+        el = document.createElement('div'); el.id = 'vapStoreToast';
+        el.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:9999;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:800;line-height:1.3;pointer-events:none;';
+        document.body.appendChild(el);
+    }
+    el.style.background = isError ? 'rgba(127,29,29,0.95)' : 'rgba(6,78,59,0.95)';
+    el.style.color = '#fff'; el.textContent = text; el.style.display = 'block';
+    clearTimeout(showStoreToast._t);
+    showStoreToast._t = setTimeout(() => { el.style.display = 'none'; }, isError ? 10000 : 5000);
+}
+async function persistRecordedBlob(blob, fileName, mime) {
+    const rec = {
+        id: 'rec_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8),
+        name: fileName, memo: '', savedAt: new Date().toISOString(), updatedAt: null,
+        startedAt: recordingSession.startedAt || null, endedAt: recordingSession.endedAt || null,
+        durationSec: recordingSession.durationSec, mimeType: mime, sizeBytes: blob.size,
+        sampleRate: audioCtx ? audioCtx.sampleRate : null, mode: 'REC',
+        analysis: (typeof window.getKhoomeiSummaryForRecording === 'function') ? window.getKhoomeiSummaryForRecording() : null,
+        blob: blob
+    };
+    showStoreToast('録音を端末内へ保存中…', false);
+    try {
+        await RecStore.save(rec);
+        showStoreToast(`✔ 録音を端末内に保存しました（${(blob.size / 1048576).toFixed(2)}MB）`, false);
+    } catch (e) {
+        const q = (e && e.name === 'QuotaExceededError') ? '保存容量の上限に達しました' : (e && e.message) || '不明なエラー';
+        showStoreToast(`⚠ 録音の端末内保存に失敗しました（${q}）。この録音は今回のセッション内では利用できます`, true);
+    }
+}
+async function restoreLatestRecording() {
+    try {
+        const list = await RecStore.list();
+        if (!list.length || latestRecordedBlob) return;
+        const r = list[0];
+        latestRecordedBlob = r.blob;
+        vapRevokeObjectUrl(latestRecordedBlobUrl); latestRecordedBlobUrl = null; // Rev2.94: 未使用のURLを作らない（再生時にstartFileModeが1本だけ作成）
+        restoredRecordingMeta = r;
+        fileNameDisplay.textContent = `${r.name}（保存済み）`;
+        btnFilePlay.disabled = false;
+        showStoreToast(`保存済みの録音を復元しました（${r.name}）。「再生」で再生できます`, false);
+    } catch (e) {
+        if (e && e.message && e.message.indexOf('IndexedDB') >= 0) showStoreToast(`⚠ 保存済み録音を読み込めません（${e.message}）`, true);
+    }
+}
 
 function finalizeRecordingSession(endIso) {
     if (recordingSession.activeStartedMs !== null) {
@@ -2702,6 +2921,8 @@ const STATUS_STABLE_DURATION_SEC = 0.25;
 
 let f0HzValGlobal = 0;
 let maxHzGlobal = 0;
+let vapF0MarkTag = '';        // Rev2.94 Added: スペクトル上のF0マーカーに付ける状態タグ
+let vapUnifiedF0Db = -120;    // Rev2.94 Added: 共通F0位置のスペクトルレベル(平滑)
 
 function applyEffectiveAnalyserSmoothing() {
     if (!analyser) return;
@@ -2733,6 +2954,7 @@ function updateStatusSubWindow() {
 function getIndependentAudioContext() {
     if (!independentAudioCtx || independentAudioCtx.state === 'closed') {
         independentAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        try { independentAudioCtx.addEventListener('statechange', vapOnIndependentCtxState); } catch (e) {} // Rev2.93 Added
     }
     if (independentAudioCtx.state === 'suspended') {
         independentAudioCtx.resume();
@@ -2740,11 +2962,28 @@ function getIndependentAudioContext() {
     return independentAudioCtx;
 }
 
+/* Rev2.92 Changed: 出力補正倍率を1か所に集約（値は既存の3.5を維持。ダッキング/ミュートではない）
+   意味: MIC/REC中はマイク入力のためOSの音声セッションが変わり、別AudioContextの再生音量が変化し得るため、
+         モード別の固定倍率で補償する経験値。実機での必要倍率は未検証（端末・iOSで異なる可能性）。
+   設計: 最終Gain = スライダー値 × 補正倍率(モード) を毎回「状態から再計算」する（現在値への乗算は行わない=冪等）。 */
+const OUTPUT_COMPENSATION_BY_MODE = { MIC: 3.5, REC: 3.5 };
+function getOutputCompensation(mode) {
+    const m = OUTPUT_COMPENSATION_BY_MODE[mode];
+    return (typeof m === 'number') ? m : 1.0;
+}
+function computeBgmTargetGain() {
+    const v = parseFloat(bgmVolumeSlider.value);
+    return ((isFinite(v) ? v : 0) / 100) * getOutputCompensation(currentMode);
+}
 function updateBgmGainValue() {
     if (!bgmGainNode) return;
-    const baseVol = parseFloat(bgmVolumeSlider.value) / 100;
-    const duckingMultiplier = (currentMode === "MIC" || currentMode === "REC") ? 3.5 : 1.0;
-    bgmGainNode.gain.value = baseVol * duckingMultiplier;
+    const target = computeBgmTargetGain();
+    if (!bgmGainNode._vapInit) { bgmGainNode.gain.value = target; bgmGainNode._vapInit = true; return; } // 生成直後は即時設定（初期値1.0の瞬間音を防ぐ）
+    const ctx = bgmGainNode.context;
+    try {
+        bgmGainNode.gain.cancelScheduledValues(ctx.currentTime);
+        bgmGainNode.gain.setTargetAtTime(target, ctx.currentTime, 0.015); // クリックノイズ防止の短いスムージング（約50msで収束）
+    } catch (e) { bgmGainNode.gain.value = target; }
 }
 
 function toggleBgmPlayState() {
@@ -2824,8 +3063,8 @@ bgmFileInput.addEventListener('change', (e) => {
     if (!file) return;
     bgmFileName = file.name;
     bgmModalFileName.textContent = bgmFileName;
-    if (bgmFileObjectUrl) URL.revokeObjectURL(bgmFileObjectUrl);
-    bgmFileObjectUrl = URL.createObjectURL(file);
+    if (bgmFileObjectUrl) { vapRevokeObjectUrl(bgmFileObjectUrl); bgmFileObjectUrl = null; }
+    bgmFileObjectUrl = vapCreateObjectUrl(file, 'bgm-audio', { singleSlot: true });
 
     if (bgmElement) { bgmElement.pause(); bgmElement.src = ""; }
     bgmElement = document.createElement('audio');
@@ -2842,21 +3081,71 @@ function toggleTaikoPlayState() {
     else startTaiko();
 }
 
+/* Rev2.92 Changed: setInterval直接発音 → AudioContext時間軸の先読みスケジューリング
+   25msごとに「現在時刻+120ms」までの拍を予約。BPMは拍ごとに最新値を参照するため、変更しても再起動せず途切れない。 */
+let taikoNextBeatTime = 0;
+const TAIKO_LOOKAHEAD_SEC = 0.12, TAIKO_POLL_MS = 25;
+/* Rev2.93 Changed: 遅延拍の一括再生防止。
+   ・ctxが running でない間は予約しない（suspended/interrupted中に拍を溜めない）
+   ・次拍が TAIKO_MAX_LATE_SEC より過去なら、過去拍を捨てて位相(拍の並び)を保ったまま次の拍へ進める
+   ・同一時刻への二重予約を taikoLastScheduledTime で防止 */
+const TAIKO_MAX_LATE_SEC = 0.25;
+let taikoLastScheduledTime = -1;
+function taikoSkipLateBeats(ctx) {
+    const period = 60 / taikoBpm;
+    const late = ctx.currentTime - taikoNextBeatTime;
+    if (late <= TAIKO_MAX_LATE_SEC) return 0;
+    const skipped = Math.ceil(late / period);
+    taikoNextBeatTime += skipped * period;
+    taikoStep = (taikoStep + skipped) % 4; // 「ドン・ドン・ドン・休み」の位相を維持
+    return skipped;
+}
+function taikoSchedulerTick() {
+    if (!isTaikoPlaying || !independentAudioCtx) return;
+    const ctx = independentAudioCtx;
+    if (ctx.state !== 'running') return;
+    taikoSkipLateBeats(ctx);
+    while (taikoNextBeatTime < ctx.currentTime + TAIKO_LOOKAHEAD_SEC) {
+        if (taikoNextBeatTime > taikoLastScheduledTime + 1e-4) {
+            playTaikoBeatSound(ctx, Math.max(taikoNextBeatTime, ctx.currentTime));
+            taikoLastScheduledTime = taikoNextBeatTime;
+        }
+        taikoNextBeatTime += 60 / taikoBpm;
+    }
+}
+/* Rev2.93 Added: AudioContext状態監視・visibilitychange対応。復帰時は過去拍を取り戻さず次の拍から再開 */
+function vapOnIndependentCtxState() {
+    const ctx = independentAudioCtx;
+    if (!ctx) return;
+    if (ctx.state === 'running' && isTaikoPlaying) {
+        taikoNextBeatTime = Math.max(taikoNextBeatTime, ctx.currentTime + 0.05);
+    } else if ((ctx.state === 'suspended' || ctx.state === 'interrupted') && !document.hidden && (isTaikoPlaying || isBgmPlaying)) {
+        try { ctx.resume().catch(() => {}); } catch (e) {}
+    }
+}
+function vapResumeAfterVisible() {
+    if (document.hidden) return;
+    const ctx = independentAudioCtx;
+    if (!ctx || ctx.state === 'closed') return;
+    if (isTaikoPlaying) taikoSkipLateBeats(ctx);
+    if (ctx.state !== 'running' && (isTaikoPlaying || isBgmPlaying)) {
+        try { ctx.resume().catch(() => {}); } catch (e) {}
+    }
+}
+document.addEventListener('visibilitychange', vapResumeAfterVisible);
+window.addEventListener('pageshow', vapResumeAfterVisible);
 function startTaiko() {
+    if (isTaikoPlaying && taikoTimerId) return; // Rev2.93: 二重起動(二重再生)防止
     const ctxInd = getIndependentAudioContext();
     isTaikoPlaying = true;
     taikoStatusText.textContent = "再生中";
     taikoStep = 0;
     updateStatusSubWindow();
-
-    const intervalMs = (60 / taikoBpm) * 1000;
-    playTaikoBeatSound(ctxInd);
-    
+    taikoNextBeatTime = ctxInd.currentTime + 0.03;
+    taikoLastScheduledTime = -1; // Rev2.93
     if (taikoTimerId) clearInterval(taikoTimerId);
-    taikoTimerId = setInterval(() => {
-        if (!isTaikoPlaying) return;
-        playTaikoBeatSound(ctxInd);
-    }, intervalMs);
+    taikoSchedulerTick();
+    taikoTimerId = setInterval(taikoSchedulerTick, TAIKO_POLL_MS);
 }
 
 function stopTaiko() {
@@ -2866,14 +3155,14 @@ function stopTaiko() {
     updateStatusSubWindow();
 }
 
-function playTaikoBeatSound(ctxInd) {
+function playTaikoBeatSound(ctxInd, when) {
     if (!isTaikoPlaying) return;
     let playSound = true;
     if (taikoRhythmType === "standard" && (taikoStep % 4 === 3)) playSound = false;
     taikoStep = (taikoStep + 1) % 4;
     if (!playSound) return;
 
-    const now = ctxInd.currentTime;
+    const now = (typeof when === "number") ? when : ctxInd.currentTime; // Rev2.92: AudioContext時間軸で発音
     const osc = ctxInd.createOscillator();
     const gainNode = ctxInd.createGain();
     
@@ -2885,8 +3174,7 @@ function playTaikoBeatSound(ctxInd) {
     osc.frequency.setValueAtTime(baseFreq * 2.2, now);
     osc.frequency.exponentialRampToValueAtTime(baseFreq, now + 0.04);
     
-    const duckingMultiplier = (currentMode === "MIC" || currentMode === "REC") ? 3.5 : 1.0;
-    const masterGain = taikoBoostGain * duckingMultiplier; 
+    const masterGain = taikoBoostGain * getOutputCompensation(currentMode); // Rev2.92: 補正倍率を共通関数から取得
     gainNode.gain.setValueAtTime(0.8 * masterGain, now);
     gainNode.gain.exponentialRampToValueAtTime(0.0001, now + decayTime);
     
@@ -2924,7 +3212,7 @@ btnTaikoClose.addEventListener('click', () => taikoConfigModal.classList.remove(
 taikoBpmSlider.addEventListener('input', (e) => {
     taikoBpm = parseInt(e.target.value);
     taikoBpmVal.textContent = taikoBpm;
-    if (isTaikoPlaying) startTaiko();
+    // Rev2.92: BPM変更では再起動せず、次の拍から新BPMを参照（リズムが途切れない）
 });
 taikoGainSlider.addEventListener('input', (e) => {
     taikoBoostGain = parseInt(e.target.value);
@@ -2992,11 +3280,11 @@ async function triggerSnapshot() {
                 if (navigator.canShare && navigator.canShare({ files: [snapshotFile] })) {
                     try { await navigator.share({ files: [snapshotFile], title: 'Vocal Analyzer スナップショット' }); return; } catch (err) { if (err.name === 'AbortError') return; }
                 }
-                const url = URL.createObjectURL(blob);
+                const url = vapCreateObjectUrl(blob, 'snapshot-dl');
                 const a = document.createElement('a');
                 a.style.display = 'none'; a.href = url; a.download = fileName;
                 document.body.appendChild(a); a.click();
-                setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+                setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); vapRevokeObjectUrl(url); }, 300);
             }, 'image/png');
         }
         spareLine1.textContent = "SAVED!";
@@ -3011,11 +3299,20 @@ async function triggerSnapshot() {
 function updateSpectrumPrePostVisuals() {
     const isPost = (globalPrePostMode === "POST");
     const labelText = isPost ? "POST解析" : "PRE解析";
+    const khoomeiCardEl = document.getElementById('khoomeiCard');
+    const specAnalysisBadgeKh = document.getElementById('specAnalysisBadgeKh');
+    const khDetailSourceBadge = document.getElementById('khDetailSourceBadge');
 
     if (isPost) {
         spectrumCard.classList.add('post-active');
     } else {
         spectrumCard.classList.remove('post-active');
+    }
+    if (khoomeiCardEl) {
+        khoomeiCardEl.classList.toggle('post-active', isPost);
+    }
+    if (khDetailSourceBadge) {
+        khDetailSourceBadge.classList.toggle('is-post', isPost);
     }
 
     if (specAnalysisBadgeStd) {
@@ -3025,6 +3322,10 @@ function updateSpectrumPrePostVisuals() {
     if (specAnalysisBadgeSono) {
         specAnalysisBadgeSono.textContent = labelText;
         specAnalysisBadgeSono.classList.toggle('is-post', isPost);
+    }
+    if (specAnalysisBadgeKh) {
+        specAnalysisBadgeKh.textContent = labelText;
+        specAnalysisBadgeKh.classList.toggle('is-post', isPost);
     }
 }
 
@@ -3365,6 +3666,7 @@ function masterReset() {
     if (testGain) { try { testGain.disconnect(); } catch(e){} testGain = null; }
     if (mockTimer) { clearInterval(mockTimer); mockTimer = null; }
     if (audioElement) { try { audioElement.pause(); audioElement.currentTime = 0; audioElement.src = ""; audioElement.remove(); } catch(e){} audioElement = null; }
+    if (lastFileObjectURL && currentMode !== "FILE") { vapRevokeObjectUrl(lastFileObjectURL); lastFileObjectURL = null; } // Rev2.952: 非再生中残留URLの確実解放
     if (audioElementSource) { try { audioElementSource.disconnect(); } catch(e){} audioElementSource = null; }
     if (nrHighpass) { try { nrHighpass.disconnect(); } catch(e){} nrHighpass = null; }
     if (nrLowpass) { try { nrLowpass.disconnect(); } catch(e){} nrLowpass = null; }
@@ -3377,6 +3679,7 @@ function masterReset() {
     lastLoopTimestamp = 0;
     displayF0Hz = 0; displayF0Db = -120; displayMaxHz = 0; displayMaxDb = -120; displayDeltaDb = 0; displayHnrScore = 0;
     prevSpectrumArray = null;
+    if (typeof window.vapResetSharedF0 === 'function') window.vapResetSharedF0(); // Rev2.95
 
     btnStart.textContent = "START"; btnStart.style.backgroundColor = "var(--f0-color)";
     btnTest.textContent = "TEST"; btnTest.style.backgroundColor = "var(--low-phar-color)";
@@ -3524,15 +3827,14 @@ async function toggleRecordMode() {
             finalizeRecordingSession(new Date().toISOString());
             const finalMime = (mediaRecorder && mediaRecorder.mimeType) || selectedMimeType || 'audio/webm';
             latestRecordedBlob = new Blob(recordedChunks, { type: finalMime });
-            if (latestRecordedBlobUrl) URL.revokeObjectURL(latestRecordedBlobUrl);
-            latestRecordedBlobUrl = URL.createObjectURL(latestRecordedBlob);
+            vapRevokeObjectUrl(latestRecordedBlobUrl); latestRecordedBlobUrl = null; // Rev2.94: 再生用URLはstartFileModeで1本だけ作成
 
             const ext = (finalMime.includes('mp4') || finalMime.includes('aac')) ? 'm4a' : 'webm';
             const fileName = `VocalRec_${new Date().toISOString().slice(0,19).replace(/:/g,'-')}.${ext}`;
             fileNameDisplay.textContent = fileName;
             btnFilePlay.disabled = false;
             seekSlider.disabled = false;
-            lastFileObjectURL = latestRecordedBlobUrl;
+            persistRecordedBlob(latestRecordedBlob, fileName, finalMime); // Rev2.92: IndexedDBへ永続保存（startFileModeより前にセッション情報を取得）
             startFileMode(new File([latestRecordedBlob], fileName, { type: finalMime }));
         };
         mediaRecorder.start(250);
@@ -3556,8 +3858,8 @@ async function startFileMode(file) {
         audioElement.preload = 'auto'; audioElement.playsInline = true; audioElement.crossOrigin = "anonymous";
         audioElement.loop = repeatToggle.checked;
 
-        if (lastFileObjectURL && lastFileObjectURL !== latestRecordedBlobUrl) URL.revokeObjectURL(lastFileObjectURL);
-        lastFileObjectURL = URL.createObjectURL(file);
+        vapRevokeObjectUrl(lastFileObjectURL); // Rev2.94: masterReset()で旧audioElementは破棄済み＝再生中URLは解放しない
+        lastFileObjectURL = vapCreateObjectUrl(file, 'main-file', { singleSlot: true });
         audioElement.src = lastFileObjectURL;
 
         fileNameDisplay.textContent = file.name;
@@ -3590,6 +3892,7 @@ async function startFileMode(file) {
         console.error("Audio file load failed:", err);
         alert("音声ファイルの読み込みに失敗しました。");
         masterReset();
+        vapRevokeObjectUrl(lastFileObjectURL); lastFileObjectURL = null; // Rev2.95: 失敗時にURLを残さない
     }
 }
 
@@ -3600,7 +3903,14 @@ btnRec.addEventListener('click', toggleRecordMode);
 repeatToggle.addEventListener('change', () => { if (audioElement) audioElement.loop = repeatToggle.checked; });
 
 btnFilePlay.addEventListener('click', async () => {
-    if (currentMode !== "FILE" || !audioElement) return;
+    if (currentMode !== "FILE" || !audioElement) {
+        // Rev2.92 Added: 再読み込み後に復元した保存済み録音を、再生ボタン(ユーザー操作)で再生開始する
+        if (restoredRecordingMeta && latestRecordedBlob && currentMode === "IDLE") {
+            const meta = restoredRecordingMeta; restoredRecordingMeta = null;
+            startFileMode(new File([latestRecordedBlob], meta.name, { type: meta.mimeType || latestRecordedBlob.type }));
+        }
+        return;
+    }
     if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
     if (audioElement.paused) { await audioElement.play(); btnFilePlay.textContent = "一時停止"; }
     else { audioElement.pause(); btnFilePlay.textContent = "再生"; }
@@ -3632,10 +3942,10 @@ btnFileSave.addEventListener('click', async () => {
     if (navigator.canShare && navigator.canShare({ files: [downloadFile] })) {
         try { await navigator.share({ files: [downloadFile], title: '録音データ保存' }); return; } catch (err) { if (err.name === 'AbortError') return; }
     }
-    const url = URL.createObjectURL(targetBlob);
+    const url = vapCreateObjectUrl(targetBlob, 'rec-save-dl');
     const a = document.createElement('a'); a.style.display = 'none'; a.href = url; a.download = fileName;
     document.body.appendChild(a); a.click();
-    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+    setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); vapRevokeObjectUrl(url); }, 300);
 });
 
 btnFileOpen.addEventListener('click', () => { audioFileInput.value = ""; audioFileInput.click(); });
@@ -3657,6 +3967,70 @@ function startIdleStatusMonitor() {
     idleLoop();
 }
 
+/* Rev2.94 Added: メイン解析ループ用の再利用バッファ（サイズ変更時のみ再確保。毎フレームのnewを廃止。各配列は毎フレーム全要素が上書きされるため計算結果は不変） */
+const vapEarlySnap = { sampleRate: 48000, binHz: 0, timeDomain: null, smoothedSpectrum: null, threshold: 0, mode: 'IDLE', legacyF0Hz: 0, frameTimeMs: 0 }; // Rev2.95: 共通F0ステージ用の再利用オブジェクト
+const vapLoopBuf = { n: 0, fft: 0, raw: null, td: null, tmp: null, proc: null, disp: null };
+function vapEnsureLoopBuffers(n, fftSize) {
+    if (vapLoopBuf.n !== n) {
+        vapLoopBuf.n = n;
+        vapLoopBuf.raw = new Float32Array(n); vapLoopBuf.tmp = new Float32Array(n);
+        vapLoopBuf.proc = new Float32Array(n); vapLoopBuf.disp = new Float32Array(n);
+    }
+    if (vapLoopBuf.fft !== fftSize) { vapLoopBuf.fft = fftSize; vapLoopBuf.td = new Float32Array(fftSize); }
+}
+/* Rev2.94 Added: Object URL を安全に解放（失敗しても継続） */
+/* Rev2.95 Changed: Object URL台帳。生成時に所有者を登録し、台帳にあるURLだけを1回だけ解放（二重解放・未管理URLの解放を防止）。
+   Rev2.952 Changed: 所有者タグ単位のライフサイクル管理・同所有者の旧URL自動整理・全再生系(メイン/BGM/録音管理)の使用中保護を一本化 */
+const vapUrlRegistry = new Map(); // url -> { owner, createdAt }
+const vapOwnerUrlMap = new Map(); // owner -> url (単一スロット所有者用)
+const vapActivePlaybackRefs = new Set(); // () => activeUrl | null
+function vapRegisterActiveUrlProvider(fn) { if (typeof fn === 'function') vapActivePlaybackRefs.add(fn); }
+function vapIsObjectUrlInUse(u) {
+    if (!u) return false;
+    try { if (audioElement && audioElement.src === u && !audioElement.paused && !audioElement.ended) return true; } catch (e) {}
+    try { if (typeof bgmElement !== 'undefined' && bgmElement && bgmElement.src === u && !bgmElement.paused && !bgmElement.ended) return true; } catch (e) {}
+    for (const fn of vapActivePlaybackRefs) {
+        try { if (fn() === u) return true; } catch (e) {}
+    }
+    return false;
+}
+function vapCreateObjectUrl(blob, owner, opts) {
+    const tag = owner || '?';
+    const singleSlot = !!(opts && opts.singleSlot);
+    if (singleSlot && vapOwnerUrlMap.has(tag)) {
+        const prev = vapOwnerUrlMap.get(tag);
+        if (prev) vapRevokeObjectUrl(prev);
+        vapOwnerUrlMap.delete(tag);
+    }
+    const u = URL.createObjectURL(blob);
+    vapUrlRegistry.set(u, { owner: tag, createdAt: Date.now() });
+    if (singleSlot) vapOwnerUrlMap.set(tag, u);
+    return u;
+}
+function vapRevokeObjectUrl(u) {
+    if (!u || !vapUrlRegistry.has(u)) return false;
+    if (vapIsObjectUrlInUse(u)) return false;
+    const meta = vapUrlRegistry.get(u);
+    vapUrlRegistry.delete(u);
+    if (meta && vapOwnerUrlMap.get(meta.owner) === u) vapOwnerUrlMap.delete(meta.owner);
+    try { URL.revokeObjectURL(u); } catch (e) {}
+    return true;
+}
+function vapRevokeObjectUrlsByOwner(owner) {
+    if (!owner) return 0;
+    let count = 0;
+    Array.from(vapUrlRegistry.entries()).forEach(([u, meta]) => {
+        if (meta && meta.owner === owner && vapRevokeObjectUrl(u)) count++;
+    });
+    return count;
+}
+function vapRevokeAllObjectUrls() {
+    vapUrlRegistry.forEach((meta, u) => { try { URL.revokeObjectURL(u); } catch (e) {} });
+    vapUrlRegistry.clear();
+    vapOwnerUrlMap.clear();
+}
+window.addEventListener('pagehide', (ev) => { if (!ev.persisted) { vapRevokeAllObjectUrls(); lastFileObjectURL = null; latestRecordedBlobUrl = null; bgmFileObjectUrl = null; } });
+
 function loop(timestamp) {
     if (currentMode === "IDLE" && !isBgmPlaying && !isTaikoPlaying) {
         window._loopRunning = false;
@@ -3677,8 +4051,9 @@ function loop(timestamp) {
     if (isFrozen) return;
 
     const bufferLength = analyser.frequencyBinCount;
-    const rawDataArray = new Float32Array(bufferLength);
-    const timeDomainArray = new Float32Array(analyser.fftSize);
+    vapEnsureLoopBuffers(bufferLength, analyser.fftSize);
+    const rawDataArray = vapLoopBuf.raw;
+    const timeDomainArray = vapLoopBuf.td;
     analyser.getFloatTimeDomainData(timeDomainArray);
     computeWindowedSpectrumDb(timeDomainArray, fftWindowSelect.value, rawDataArray);
 
@@ -3691,13 +4066,13 @@ function loop(timestamp) {
     const effectiveSmoothSec = Math.max(0.1, smoothTimeSec + (baseFftSmooth - 0.5) * 0.12);
     const timeAlpha = 1.0 - Math.exp(-dt / effectiveSmoothSec);
 
-    const tempSmoothArray = new Float32Array(bufferLength);
+    const tempSmoothArray = vapLoopBuf.tmp;
     for (let i = 0; i < bufferLength; i++) {
         prevSpectrumArray[i] = prevSpectrumArray[i] * (1.0 - timeAlpha) + rawDataArray[i] * timeAlpha;
         tempSmoothArray[i] = prevSpectrumArray[i];
     }
 
-    const processedDataArray = new Float32Array(bufferLength);
+    const processedDataArray = vapLoopBuf.proc;
     for (let i = 0; i < bufferLength; i++) {
         const prev = i > 0 ? tempSmoothArray[i-1] : tempSmoothArray[i];
         const curr = tempSmoothArray[i];
@@ -3717,7 +4092,7 @@ function loop(timestamp) {
     const weightTwang = parseFloat(wTwang.value);
     const weightOther = parseFloat(wOther.value);
 
-    const displayDataArray = new Float32Array(bufferLength);
+    const displayDataArray = vapLoopBuf.disp;
 
     let pF0 = 0, pLowP = 0, pHighP = 0, pTwang = 0, pOther = 0;
     let pOral = 0, pThroat = 0;
@@ -3824,17 +4199,31 @@ function loop(timestamp) {
         displayMaxDb = -120;
     }
 
-    f0HzValGlobal = displayF0Hz;
+    /* Rev2.94 Changed: アプリ全体のF0を共通F0（vapGetSharedF0）に統一。Card1・スペクトル/F0マーカー・倍音マーカー・ソノグラム・HNR計算が同じ値を参照する。
+       従来のスペクトルピーク(displayF0Hz)は共通F0エンジンが存在しない場合のみ「従来」タグ付きの参考値として使用 */
+    if (typeof window.__vapRunSharedF0 === 'function') { // Rev2.95: 同一フレームでEngine A→共有F0を更新してから、以降の全機能が参照する
+        const es = vapEarlySnap;
+        es.sampleRate = sampleRate; es.binHz = binHz; es.timeDomain = timeDomainArray; es.smoothedSpectrum = processedDataArray;
+        es.threshold = threshold; es.mode = currentMode; es.legacyF0Hz = displayF0Hz; es.frameTimeMs = now;
+        window.__vapRunSharedF0(es);
+    }
+    const vapF0 = vapGetSharedF0(now);
+    let vapF0Src = 'shared';
+    f0HzValGlobal = vapF0.f0;
+    if (typeof window.__updateKhoomeiFeatureBridge !== 'function') { f0HzValGlobal = displayF0Hz > 0 ? displayF0Hz : 0; vapF0Src = 'legacy'; }
+    vapF0MarkTag = vapF0Src === 'legacy' ? '(従来)' : (vapF0.held ? '(保持)' : (vapF0.status === 'low' ? '(低信頼)' : ''));
     maxHzGlobal = displayMaxHz;
+    // Rev2.951: 保持(HELD)値および未確定候補(cand)は「確定F0」ではない。確定値(HIGH/LOW)のみを後段計算に使用する
+    const f0ConfirmedGlobal = (vapF0Src === 'shared' && (vapF0.held || (vapF0.status !== 'high' && vapF0.status !== 'low'))) ? 0 : f0HzValGlobal;
 
-    if (f0HzValGlobal > 0) {
-        pitchHistoryBuffer.push({ time: now, f0: f0HzValGlobal });
+    if (f0ConfirmedGlobal > 0) {
+        pitchHistoryBuffer.push({ time: now, f0: f0ConfirmedGlobal });
         while (pitchHistoryBuffer.length > 0 && (now - pitchHistoryBuffer[0].time) > 1000) pitchHistoryBuffer.shift();
     }
 
-    if (f0HzValGlobal >= 80) {
+    if (f0ConfirmedGlobal >= VAP_F0_CONFIG.minHz) {
         for (let n = 1; n <= 12; n++) {
-            const targetHz = f0HzValGlobal * n;
+            const targetHz = f0ConfirmedGlobal * n;
             const binIdx = Math.round(targetHz / binHz);
             if (binIdx >= 0 && binIdx < bufferLength && processedDataArray[binIdx] > threshold) {
                 const hDb = processedDataArray[binIdx];
@@ -3856,20 +4245,41 @@ function loop(timestamp) {
     const currentOverallHnr = Math.round(displayHnrScore);
 
     if (selectedMainMode === 'harmonicClarity') {
-        if (currentOverallHnr >= 85 && f0HzValGlobal > 0) spectrumCard.classList.add('hnr-pass-flash');
+        if (currentOverallHnr >= 85 && f0ConfirmedGlobal > 0) spectrumCard.classList.add('hnr-pass-flash');
         else spectrumCard.classList.remove('hnr-pass-flash');
     } else {
         spectrumCard.classList.remove('hnr-pass-flash');
     }
 
-    if (f0DbVal > threshold && displayF0Hz > 0) {
-        f0Hz.innerHTML = `${Math.round(displayF0Hz)}<span style="font-size:0.75rem">Hz</span>`;
-        f0Db.innerHTML = `${Math.round(displayF0Db)}<span style="font-size:0.75rem">dB</span>`;
-        noteName.textContent = hzToNote(displayF0Hz);
-    } else {
-        f0Hz.innerHTML = `--<span style="font-size:0.75rem">Hz</span>`;
-        f0Db.innerHTML = `--<span style="font-size:0.75rem">dB</span>`;
-        noteName.textContent = '--';
+    /* Rev2.94 Changed: カード1は共通F0のみを表示。◎高信頼 ○低信頼 ⏸保持中 ⚠8va=オクターブ誤判定の疑い(確定値ではない) △従来=共通F0エンジン不在時の参考値 */
+    {
+        const hz2 = (v) => `${Math.round(v)}<span style="font-size:0.75rem">Hz</span>`;
+        const dash = (u) => `--<span style="font-size:0.75rem">${u}</span>`;
+        let sdb = -120;
+        if (f0HzValGlobal > 0) {
+            const bi = Math.round(f0HzValGlobal / binHz);
+            for (let k = bi - 1; k <= bi + 1; k++) if (k >= 0 && k < bufferLength && processedDataArray[k] > sdb) sdb = processedDataArray[k];
+            vapUnifiedF0Db = vapUnifiedF0Db <= -110 ? sdb : (vapUnifiedF0Db + (sdb - vapUnifiedF0Db) * numAlpha);
+        } else vapUnifiedF0Db = -120;
+        if (f0HzValGlobal > 0) {
+            let tag, tip;
+            if (vapF0Src === 'legacy') { tag = '△従来'; tip = '従来のスペクトルピークによる参考値（共通F0エンジンが無効のため）'; }
+            else if (vapF0.held) { tag = '⏸HELD'; tip = 'HELD: 直前の確定値を保持中（現在の検出値ではありません）'; }
+            else if (vapF0.status === 'low') { tag = '○' + vapF0.confidence; tip = 'LOW CONFIDENCE: 信頼度が低い検出（' + vapF0.source + '）'; }
+            else { tag = '◎' + vapF0.confidence; tip = 'HIGH CONFIDENCE（' + vapF0.source + '）'; }
+            f0Hz.innerHTML = (vapF0Src === 'legacy' ? '~' : '') + hz2(f0HzValGlobal);
+            f0Db.innerHTML = `${Math.round(vapUnifiedF0Db)}<span style="font-size:0.75rem">dB</span>`;
+            noteName.textContent = hzToNote(f0HzValGlobal) + ' ' + tag; noteName.title = 'F0: ' + tip;
+        } else if (vapF0.fresh && vapF0.status === 'octave' && vapF0.cand > 0) {
+            f0Hz.innerHTML = '~' + hz2(vapF0.cand);
+            f0Db.innerHTML = dash('dB');
+            noteName.textContent = hzToNote(vapF0.cand) + ' ⚠8va'; noteName.title = 'OCTAVE ERROR: オクターブ誤りの可能性。確定値ではなく候補値です';
+        } else {
+            f0Hz.innerHTML = dash('Hz'); f0Db.innerHTML = dash('dB');
+            if (vapF0.fresh && vapF0.status === 'ambiguous') { noteName.textContent = '不確定'; noteName.title = 'AMBIGUOUS: YINとFFT倍音の推定が一致せず確定できません' + (vapF0.cand > 0 ? '（代替候補' + Math.round(vapF0.cand) + 'Hzはスペクトルピーク由来の参考値）' : ''); }
+            else if (vapF0.fresh && vapF0.status === 'range') { noteName.textContent = '範囲外'; noteName.title = 'RANGE LIMIT: 周期性はあるが検出範囲(' + VAP_F0_CONFIG.minHz + '〜' + VAP_F0_CONFIG.maxHz + 'Hz)の限界のため確定できません'; }
+            else { noteName.textContent = '--'; noteName.title = vapF0.fresh ? 'UNVOICED: 無声音または周期性が不足しているためF0を表示しません' : ''; }
+        }
     }
 
     if (maxDb > threshold && displayMaxHz > 0) {
@@ -3914,7 +4324,7 @@ function loop(timestamp) {
         targetRatios = [rF0, rLowP, rHighP, rTwang, rOther];
     }
     for (let k = 0; k < 5; k++) displayRatios[k] = displayRatios[k] * (1 - ratioAlpha) + targetRatios[k] * ratioAlpha;
-    const [srF0, srLowP, srHighP, srTwang, srOther] = displayRatios.map(v => Math.round(v));
+    const srF0 = Math.round(displayRatios[0]), srLowP = Math.round(displayRatios[1]), srHighP = Math.round(displayRatios[2]), srTwang = Math.round(displayRatios[3]), srOther = Math.round(displayRatios[4]); // Rev2.95: map()による毎フレームの配列生成を廃止（値は同一）
 
     segF0.style.width = `${srF0}%`; segF0.textContent = srF0 > 5 ? `${srF0}%` : '';
     segLowP.style.width = `${srLowP}%`; segLowP.textContent = srLowP > 5 ? `${srLowP}%` : '';
@@ -3922,8 +4332,8 @@ function loop(timestamp) {
     segTwang.style.width = `${srTwang}%`; segTwang.textContent = srTwang > 5 ? `${srTwang}%` : '';
     segOther.style.width = `${srOther}%`; segOther.textContent = srOther > 5 ? `${srOther}%` : '';
 
-    if (f0DbVal > threshold && maxDb > threshold) {
-        const rawDelta = displayMaxDb - displayF0Db;
+    if (f0HzValGlobal > 0 && vapUnifiedF0Db > threshold && maxDb > threshold) {
+        const rawDelta = displayMaxDb - vapUnifiedF0Db;
         displayDeltaDb = displayDeltaDb + (rawDelta - displayDeltaDb) * numAlpha;
         const delta = Math.round(displayDeltaDb);
         deltaText.textContent = isNaN(delta) ? '-- dB' : `${delta > 0 ? '+' : ''}${delta}dB`;
@@ -3984,19 +4394,19 @@ function loop(timestamp) {
     }
 
     if (selectedMainMode === 'fft') {
-        if (fftSubMode === 'log') drawSpectrumLog(displayDataArray, bufferLength, binHz, threshold, displayF0Hz, displayMaxHz);
-        else drawSpectrumLinear(displayDataArray, bufferLength, binHz, threshold, displayF0Hz, displayMaxHz);
+        if (fftSubMode === 'log') drawSpectrumLog(displayDataArray, bufferLength, binHz, threshold, f0HzValGlobal, displayMaxHz);
+        else drawSpectrumLinear(displayDataArray, bufferLength, binHz, threshold, f0HzValGlobal, displayMaxHz);
     } else if (selectedMainMode === 'comb') {
-        if (combSubMode === 'hz') drawHarmonicCombHz(displayDataArray, bufferLength, binHz, threshold, displayF0Hz, displayMaxHz);
-        else drawHarmonicAxis(displayDataArray, bufferLength, binHz, threshold, displayF0Hz, displayMaxHz);
+        if (combSubMode === 'hz') drawHarmonicCombHz(displayDataArray, bufferLength, binHz, threshold, f0HzValGlobal, displayMaxHz);
+        else drawHarmonicAxis(displayDataArray, bufferLength, binHz, threshold, f0HzValGlobal, displayMaxHz);
     } else if (selectedMainMode === 'sonogram') {
-        if (sonoAxisMode === 'tracer') drawTracerSonogram(displayDataArray, bufferLength, binHz, f0HzValGlobal, threshold, dt);
-        else drawSonogram(displayDataArray, bufferLength, binHz, f0HzValGlobal, maxHzGlobal, dt);
+        if (sonoAxisMode === 'tracer') drawTracerSonogram(displayDataArray, bufferLength, binHz, f0ConfirmedGlobal, threshold, dt);
+        else drawSonogram(displayDataArray, bufferLength, binHz, f0ConfirmedGlobal, maxHzGlobal, dt);
     } else if (selectedMainMode === 'formant') drawFormantMap(displayDataArray, bufferLength, binHz, threshold);
     else if (selectedMainMode === 'tiltRichness') drawTiltRichnessMap(displayDataArray, bufferLength, binHz, threshold);
     else if (selectedMainMode === 'modulation') drawModulationMap();
     else if (selectedMainMode === 'spreadConc') drawSpreadConcentrationMap(displayDataArray, bufferLength, binHz, threshold);
-    else if (selectedMainMode === 'harmonicClarity') drawHarmonicClarityAnalyzer(displayDataArray, bufferLength, binHz, f0HzValGlobal, threshold, currentOverallHnr);
+    else if (selectedMainMode === 'harmonicClarity') drawHarmonicClarityAnalyzer(displayDataArray, bufferLength, binHz, f0ConfirmedGlobal, threshold, currentOverallHnr);
     else if (selectedMainMode === 'energyGravity') drawEnergyGravityMonitor(displayDataArray, bufferLength, binHz, threshold, {weightF0, weightLowP, weightHighP, weightTwang, weightOther});
 }
 
@@ -4061,7 +4471,7 @@ function drawSpectrumLog(dataArray, bufferLength, binHz, threshold, f0HzVal, max
         ctx.setLineDash([]);
         ctx.fillStyle = COLOR_F0; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center';
         ctx.beginPath(); ctx.moveTo(f0X, 17); ctx.lineTo(f0X - 4, 11); ctx.lineTo(f0X + 4, 11); ctx.closePath(); ctx.fill();
-        ctx.fillText("▼F0", f0X, 9);
+        ctx.fillText("▼F0" + vapF0MarkTag, f0X, 9);
     }
     if (maxHz >= 100 && maxHz <= maxHzRange) {
         const maxX = 30 + (((Math.log10(maxHz) - logMin) / (logMax - logMin)) * (canvas.width - 30));
@@ -4118,7 +4528,7 @@ function drawSpectrumLinear(dataArray, bufferLength, binHz, threshold, f0HzVal, 
         ctx.setLineDash([]);
         ctx.fillStyle = COLOR_F0; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center';
         ctx.beginPath(); ctx.moveTo(f0X, 17); ctx.lineTo(f0X - 4, 11); ctx.lineTo(f0X + 4, 11); ctx.closePath(); ctx.fill();
-        ctx.fillText("▼F0", f0X, 9);
+        ctx.fillText("▼F0" + vapF0MarkTag, f0X, 9);
     }
     if (maxHz > 0 && maxHz <= maxHzRange) {
         const maxX = 30 + ((maxHz / maxHzRange) * (canvas.width - 30));
@@ -4133,7 +4543,7 @@ function drawSpectrumLinear(dataArray, bufferLength, binHz, threshold, f0HzVal, 
 
 function drawHarmonicCombHz(dataArray, bufferLength, binHz, threshold, f0HzVal, maxHz) {
     drawSpectrumLog(dataArray, bufferLength, binHz, threshold, f0HzVal, maxHz);
-    if (f0HzVal >= 80) {
+    if (f0HzVal >= VAP_F0_CONFIG.minHz) {
         const minHz = 100, maxHzRange = maxDisplayHz;
         const logMin = Math.log10(minHz), logMax = Math.log10(maxHzRange);
         const topMargin = 22;
@@ -4172,7 +4582,8 @@ function drawHarmonicAxis(dataArray, bufferLength, binHz, threshold, f0HzVal, ma
     drawDbAxisGrid(graphHeight, topMargin);
 
     const maxHarmonics = 24;
-    const effectiveF0 = (f0HzVal >= 60 && f0HzVal <= 600) ? f0HzVal : 150;
+    const effectiveF0 = (f0HzVal >= VAP_F0_CONFIG.minHz && f0HzVal <= 600) ? f0HzVal : 150;
+    const hasF0 = f0HzVal >= VAP_F0_CONFIG.minHz && f0HzVal <= 600; // Rev2.94: 共通F0が無い時は仮軸(150Hz)であり、F0マーカーは描かない
     const availableWidth = canvas.width - 30;
     const colWidth = availableWidth / maxHarmonics;
 
@@ -4195,7 +4606,7 @@ function drawHarmonicAxis(dataArray, bufferLength, binHz, threshold, f0HzVal, ma
         ctx.beginPath(); ctx.moveTo(x, topMargin); ctx.lineTo(x, topMargin + graphHeight); ctx.stroke();
         ctx.setLineDash([]);
 
-        const isF0 = (n === 1);
+        const isF0 = hasF0 && (n === 1);
         const isMaxHarmonic = Math.abs(targetHz - maxHz) < (effectiveF0 * 0.4);
 
         if (isF0) f0PixelX = centerX;
@@ -4213,10 +4624,14 @@ function drawHarmonicAxis(dataArray, bufferLength, binHz, threshold, f0HzVal, ma
         }
     }
 
-    if (effectiveF0 >= 60) {
+    if (!hasF0) {
+        ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('F0未確定: 仮軸150Hz', 32, 9);
+    }
+    if (hasF0) {
         ctx.fillStyle = COLOR_F0; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center';
         ctx.beginPath(); ctx.moveTo(f0PixelX, 17); ctx.lineTo(f0PixelX - 4, 11); ctx.lineTo(f0PixelX + 4, 11); ctx.closePath(); ctx.fill();
-        ctx.fillText("▼F0", f0PixelX, 9);
+        ctx.fillText("▼F0" + vapF0MarkTag, f0PixelX, 9);
     }
     if (hasPeakFound) {
         ctx.fillStyle = '#eab308'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center';
@@ -4227,7 +4642,7 @@ function drawHarmonicAxis(dataArray, bufferLength, binHz, threshold, f0HzVal, ma
 
 function getSonogramY(hz, sHeight, f0Val) {
     if (sonoAxisMode === 'harmonic') {
-        const effectiveF0 = (f0Val >= 60 && f0Val <= 600) ? f0Val : 150;
+        const effectiveF0 = (f0Val >= VAP_F0_CONFIG.minHz && f0Val <= 600) ? f0Val : 150;
         const n = hz / effectiveF0;
         if (n < 1 || n > 24) return -1;
         const colHeight = sHeight / 24;
@@ -4260,7 +4675,7 @@ function drawSonogram(dataArray, bufferLength, binHz, f0HzVal, maxHzVal, dt) {
 
     if (sonoAxisMode === 'harmonic') {
         const maxHarmonics = 24;
-        const effectiveF0 = (f0HzVal >= 60 && f0HzVal <= 600) ? f0HzVal : 150;
+        const effectiveF0 = (f0HzVal >= VAP_F0_CONFIG.minHz && f0HzVal <= 600) ? f0HzVal : 150;
         const colHeight = sHeight / maxHarmonics;
 
         for (let n = 1; n <= maxHarmonics; n++) {
@@ -4372,7 +4787,7 @@ function drawTracerSonogram(dataArray, bufferLength, binHz, f0HzVal, threshold, 
     sonogramCtx.fillStyle = '#000000'; sonogramCtx.fillRect(sWidth - shiftPx, 0, shiftPx, sHeight);
 
     const xPos = sWidth - shiftPx, sliceWidth = Math.ceil(shiftPx);
-    if (f0HzVal >= 80) {
+    if (f0HzVal >= VAP_F0_CONFIG.minHz) {
         for (let n = 4; n <= 16; n++) {
             const targetHz = f0HzVal * n;
             const binIdx = Math.round(targetHz / binHz);
@@ -4749,7 +5164,7 @@ function drawHarmonicClarityAnalyzer(dataArray, bufferLength, binHz, f0Val, thre
     const graphHeight = canvas.height - topMargin - labelAreaHeight;
 
     ctx.font = 'bold 9.5px sans-serif'; ctx.fillStyle = '#10b981'; ctx.textAlign = 'left';
-    ctx.fillText(`【5. 倍音純度・クリアネス (HNR) [合格基準: 85%以上]】`, 10, 12);
+    ctx.fillText(`【5. 倍音純度・クリアネス (独自指標) [暫定基準: 85%以上]】`, 10, 12);
 
     const scoreColor = currentOverallHnr >= 85 ? '#10b981' : (currentOverallHnr >= 70 ? '#eab308' : '#38bdf8');
     const boxX = 10, boxY = 17, boxW = 94, boxH = 21;
@@ -4763,7 +5178,7 @@ function drawHarmonicClarityAnalyzer(dataArray, bufferLength, binHz, f0Val, thre
     ctx.font = 'bold 8.5px sans-serif'; ctx.fillStyle = currentOverallHnr >= 85 ? '#34d399' : '#cbd5e1'; ctx.textAlign = 'left';
     ctx.fillText(currentOverallHnr >= 85 ? "★ 合格 (PASS 85%以上)" : "目標域: 70〜84% (要改善<70%)", boxX + boxW + 8, boxY + 14);
 
-    const effectiveF0 = (f0Val >= 60 && f0Val <= 600) ? f0Val : 150;
+    const effectiveF0 = (f0Val >= VAP_F0_CONFIG.minHz && f0Val <= 600) ? f0Val : 150;
     const maxHarmonics = 16, colWidth = (canvas.width - 50) / maxHarmonics;
 
     for (let n = 1; n <= maxHarmonics; n++) {
@@ -4800,7 +5215,7 @@ function drawHarmonicClarityAnalyzer(dataArray, bufferLength, binHz, f0Val, thre
 
     ctx.fillStyle = 'rgba(11, 15, 25, 0.95)'; ctx.fillRect(0, canvas.height - labelAreaHeight, canvas.width, labelAreaHeight);
     ctx.fillStyle = '#10b981'; ctx.font = '7px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(`倍音純度・クリアネス (HNR) 解析 [合格基準: 85%以上]`, canvas.width / 2, canvas.height - 1);
+    ctx.fillText(`倍音純度・クリアネス (独自指標) 解析 [暫定基準: 85%以上]`, canvas.width / 2, canvas.height - 1);
 }
 
 function drawEnergyGravityMonitor(dataArray, bufferLength, binHz, threshold, weights) {
@@ -5066,7 +5481,7 @@ updateStatusSubWindow();
     /* --- プロファイル有効性・品質検証ヘルパー --- */
     function isValidRegisteredProfile(prof) {
         if (!prof || typeof prof !== 'object') return false;
-        if (typeof prof.f0 !== 'number' || prof.f0 < 55 || prof.f0 > 550) return false;
+        if (typeof prof.f0 !== 'number' || prof.f0 < VAP_F0_CONFIG.minHz || prof.f0 > VAP_F0_CONFIG.maxHz) return false;
         if (!Array.isArray(prof.h1To30Rel) || prof.h1To30Rel.length < 5) return false;
         if (typeof prof.sampleFrames === 'number' && prof.sampleFrames < 8) return false;
         if (typeof prof.qualityScore === 'number' && prof.qualityScore < 40) return false;
@@ -5106,12 +5521,14 @@ updateStatusSubWindow();
                 stdCents: 999,
                 octaveFlag: false,
                 mismatch: false,
+                rangeLimit: false,
+                legacyUsed: false,
                 rmsDb
             };
         }
 
-        const minLag = Math.max(2, Math.floor(sr / 550));
-        const maxLag = Math.min(Math.floor(td.length * 0.5), Math.floor(sr / 55));
+        const minLag = Math.max(2, Math.floor(sr / VAP_F0_CONFIG.maxHz));
+        const maxLag = Math.min(Math.floor(td.length * 0.5), Math.floor(sr / VAP_F0_CONFIG.minHz));
         ensureYinBuffers(maxLag + 2);
 
         const W = Math.min(td.length - maxLag - 1, 1024);
@@ -5168,7 +5585,7 @@ updateStatusSubWindow();
         let bestFftF0 = 0;
         let bestHarmScore = -1e9;
         const specLen = spec.length;
-        for (let cand = 65; cand <= 420; cand += 3) {
+        for (let cand = VAP_F0_CONFIG.minHz; cand <= VAP_F0_CONFIG.maxHz; cand += 3) {
             let score = 0;
             let hits = 0;
             for (let h = 1; h <= 8; h++) {
@@ -5189,6 +5606,9 @@ updateStatusSubWindow();
         let finalF0 = yinF0;
         let octaveFlag = false;
         let mismatch = false;
+        let legacyUsed = false; // Rev2.95: レガシー(スペクトルピーク)候補を代替採用した場合の追跡用
+        // Rev2.95: 周期性は明確だが最小/最大ラグの端に張り付く＝検出可能範囲(VAP_F0_CONFIG.minHz〜maxHz)の限界
+        const rangeLimit = chosenTau >= 0 && minCmnd < 0.25 && (chosenTau <= minLag + 1 || chosenTau >= maxLag - 1);
         let periodicityConf = Math.max(0, Math.min(1, 1.0 - minCmnd * 1.4));
 
         if (yinF0 > 0 && bestFftF0 > 0) {
@@ -5208,15 +5628,17 @@ updateStatusSubWindow();
                 mismatch = true;
                 periodicityConf *= 0.38;
                 finalF0 = snap.legacyF0Hz > 0 ? snap.legacyF0Hz : yinF0;
+                legacyUsed = snap.legacyF0Hz > 0;
             }
         } else if (yinF0 <= 0 && snap.legacyF0Hz > 0) {
             finalF0 = snap.legacyF0Hz;
             periodicityConf *= 0.40;
             mismatch = true;
+            legacyUsed = true;
         }
 
         const now = snap.frameTimeMs;
-        if (finalF0 >= 55 && finalF0 <= 550 && periodicityConf >= 0.25) {
+        if (finalF0 >= VAP_F0_CONFIG.minHz && finalF0 <= VAP_F0_CONFIG.maxHz && periodicityConf >= VAP_F0_CONFIG.confMin) {
             state.f0History.push({ t: now, f0: finalF0, conf: periodicityConf });
             while (state.f0History.length > 90 || (state.f0History.length > 0 && now - state.f0History[0].t > 2000)) {
                 state.f0History.shift();
@@ -5249,6 +5671,8 @@ updateStatusSubWindow();
             stdCents,
             octaveFlag,
             mismatch,
+            rangeLimit,
+            legacyUsed,
             rmsDb
         };
     }
@@ -5257,14 +5681,14 @@ updateStatusSubWindow();
        Engine B: Harmonic Analysis (H1〜H30 精密倍音解析)
        ======================================================================== */
     function runEngineB(snap, engA) {
-        const spec = snap.smoothedSpectrum;
+        const spec = (snap.prePostMode === 'POST' && snap.displaySpectrum) ? snap.displaySpectrum : snap.smoothedSpectrum;
         const binHz = snap.binHz;
         const f0 = engA.f0;
         const thresh = snap.threshold;
         const winSpanBins = snap.windowType === 'blackman' ? 2 : 1;
 
         const harmonics = [];
-        if (f0 < 55 || engA.confidence < 25) {
+        if (f0 < VAP_F0_CONFIG.minHz || engA.confidence < 25) {
             return {
                 harmonics,
                 targetN: 0,
@@ -5430,11 +5854,11 @@ updateStatusSubWindow();
        ※スペクトル平滑化による「推定共鳴ピーク1〜3」抽出（確定フォルマント/LPCと誤称しない）
        ======================================================================== */
     function runEngineC(snap, engA, engB) {
-        const spec = snap.smoothedSpectrum;
+        const spec = (snap.prePostMode === 'POST' && snap.displaySpectrum) ? snap.displaySpectrum : snap.smoothedSpectrum;
         const binHz = snap.binHz;
         const f0 = engA.f0;
 
-        if (f0 < 55 || engA.confidence < 25) {
+        if (f0 < VAP_F0_CONFIG.minHz || engA.confidence < 25) {
             return {
                 peak1Hz: 0, peak2Hz: 0, peak3Hz: 0,
                 resonancePeaks: [],
@@ -5997,7 +6421,7 @@ updateStatusSubWindow();
             };
         }
 
-        if (engA.f0 >= 55 && engA.confidence >= 30 && engB.targetN >= 2) {
+        if (engA.f0 >= VAP_F0_CONFIG.minHz && engA.confidence >= 30 && engB.targetN >= 2) {
             state.harmonicHistory.push({
                 t: now,
                 f0: engA.f0,
@@ -6794,6 +7218,7 @@ updateStatusSubWindow();
         if (srcBadge && state.snapshot) {
             const loadSuffix = isLoadThrottled ? '｜解析負荷調整中' : '';
             srcBadge.textContent = `${state.snapshot.mode}/${state.snapshot.prePostMode}${loadSuffix}`;
+            srcBadge.classList.toggle('is-post', state.snapshot.prePostMode === 'POST');
         }
 
         const probEl = document.getElementById('khDetailProb');
@@ -6809,7 +7234,7 @@ updateStatusSubWindow();
             if (probRankEl) probRankEl.textContent = res ? res.levelShort : 'HOLD:保留';
             if (probBarEl) probBarEl.style.width = '0%';
             if (levelLabelEl) levelLabelEl.textContent = res ? res.levelTitle : 'HOLD: 判定保留（暫定判定ロジック）';
-            if (f0BadgeEl) f0BadgeEl.textContent = res && res.engA.f0 > 0 ? `F0:${Math.round(res.engA.f0)}Hz (信頼${res.engA.confidence}%)` : 'F0: --Hz (信頼度 --%)';
+            if (f0BadgeEl) f0BadgeEl.textContent = res && res.engA.f0 > 0 ? `F0:${Math.round(res.engA.f0)}Hz (${vapF0StatusShort(res.engA)}｜信頼${res.engA.confidence}%)` : `F0: --Hz (${vapF0StatusShort(res && res.engA)}｜評価不能)`;
             if (typeEl) typeEl.textContent = 'HOLD';
             const ssHold = document.getElementById('khDetailStyleScores'); // Rev2.9 Added
             if (ssHold) ssHold.textContent = styleScoresText(res);
@@ -6819,7 +7244,7 @@ updateStatusSubWindow();
             if (probRankEl) probRankEl.textContent = res.levelShort;
             if (probBarEl) probBarEl.style.width = `${Math.min(100, res.acousticScore)}%`;
             if (levelLabelEl) levelLabelEl.textContent = res.levelTitle;
-            if (f0BadgeEl) f0BadgeEl.textContent = `F0:${Math.round(res.engA.f0)}Hz (信頼${res.engA.confidence}%｜指標${res.validIndividualCount}/8・群${res.validGroupCount}/4)`;
+            if (f0BadgeEl) f0BadgeEl.textContent = `F0:${Math.round(res.engA.f0)}Hz (${vapF0StatusShort(res.engA)}｜信頼${res.engA.confidence}%｜指標${res.validIndividualCount}/8・群${res.validGroupCount}/4)`;
             if (typeEl) typeEl.textContent = res.styleType;
             if (reasonEl) reasonEl.textContent = `根拠: ${res.levelReason}`;
 
@@ -6861,7 +7286,7 @@ updateStatusSubWindow();
             setT('khDetailHiiDb', hiiV === null ? '-- dB' : `+${res.engD.harmonicIsolationDb.toFixed(1)} dB`);
             setT('khDetailF23', f23V === null ? '--%' : `${f23V}%`); setW('khDetailF23Bar', f23V || 0);
             setT('khDetailF23Dist', f23V === null ? 'Δ-- Hz' : `Δ${Math.round(res.engL.f23DistanceHz)} Hz`);
-            setT('khDetailHnrVal', `HNR ${Math.round(state.snapRefHnr || 0)}%`);
+            setT('khDetailHnrVal', `純度(独自) ${Math.round(state.snapRefHnr || 0)}%`); // Rev2.92: 標準HNRと誤認させない名称
             setT('khDetailStyleScores', styleScoresText(res)); // Rev2.9: 補助指標を併記
             const gNote = document.getElementById('khDetailGraphNote');
             if (gNote) gNote.textContent = `KRI ${res.khoomeiResonanceIndex}(参考)｜LPC F1/F2/F3 ${res.lpcF1 ? Math.round(res.lpcF1) : '--'}/${res.lpcF2 ? Math.round(res.lpcF2) : '--'}/${res.lpcF3 ? Math.round(res.lpcF3) : '--'}Hz`;
@@ -7513,7 +7938,7 @@ updateStatusSubWindow();
             for (let i = 0; i < state.f0History.length; i++) {
                 const pt = state.f0History[i];
                 const tx = rL + (i / Math.max(1, state.f0History.length - 1)) * rW;
-                const ty = padT + plotH - (Math.min(400, Math.max(60, pt.f0)) - 60) / 340 * plotH;
+                const ty = padT + plotH - (Math.min(400, Math.max(100, pt.f0)) - 100) / 300 * plotH;
                 if (i === 0) g.moveTo(tx, ty);
                 else g.lineTo(tx, ty);
             }
@@ -7524,6 +7949,79 @@ updateStatusSubWindow();
     /* ========================================================================
        Read-only Feature Bridge（約18Hz基本・負荷が高い場合は動的頻度調整＋UI表示）
        ======================================================================== */
+    /* Rev2.93 Added: Engine A の結果を状態付きで共通配信（メイン画面カード1が参照） */
+    let vapLastGoodF0 = null;
+    function vapPublishSharedF0(engA, now) {
+        /* Rev2.94 Changed: 状態を HIGH/LOW/OCTAVE/AMBIGUOUS/UNVOICED/HELD に完成。
+           ・OCTAVE/AMBIGUOUSは確定F0として扱わない（候補値 candF0 のみ保持）
+           ・前フレームとの連続性: 直近150ms以内の確定値とのオクターブ飛び/大きな跳躍は、信頼度が十分高くない限り確定しない
+           ・HELD: 推定が一時的に失敗した場合のみ、直近の確定値を holdMs だけ保持（現在の検出値ではない） */
+        const S = window.VapSharedF0, C = VAP_F0_CONFIG;
+        const conf = (engA.confidence || 0) / 100;
+        const raw = engA.f0 || 0;
+        const inRange = raw >= C.minHz && raw <= C.maxHz;
+        let status;
+        if (!(raw > 0) || !inRange) status = engA.rangeLimit ? 'range' : 'unvoiced';
+        else if (engA.mismatch) status = 'ambiguous';
+        else if (engA.octaveFlag) status = 'octave';
+        else if (conf >= C.confHigh) status = 'high';
+        else if (conf >= C.confMin) status = 'low';
+        else status = 'unvoiced';
+
+        if ((status === 'high' || status === 'low') && vapLastGoodF0 && (now - vapLastGoodF0.t) <= 150) {
+            const jumpC = Math.abs(1200 * Math.log2(raw / vapLastGoodF0.f0));
+            if (conf < 0.85 && Math.abs(jumpC - 1200) < 80) status = 'octave';
+            else if (conf < 0.75 && jumpC > 500) status = 'ambiguous';
+        }
+
+        S.rawStatus = status;
+        S.confidence = engA.confidence || 0;
+        S.yinF0 = engA.yinF0 || 0;
+        S.fftHarmF0 = engA.fftHarmF0 || 0;
+        S.t = now;
+        // 候補値(確定ではない)とその由来を追跡: octave=YIN/FFT倍音の食い違い候補, legacy-peak=スペクトルピーク代替候補
+        S.candF0 = (status === 'octave' || (status === 'ambiguous' && engA.legacyUsed)) ? raw : 0;
+        S.candSource = status === 'octave' ? 'octave(FFT-harmonic)' : ((status === 'ambiguous' && engA.legacyUsed) ? 'legacy-peak' : '');
+
+        if (status === 'high' || status === 'low') {
+            vapLastGoodF0 = { f0: raw, t: now };
+            S.f0 = raw; S.held = false; S.status = status;
+            S.source = (engA.yinF0 > 0 && engA.fftHarmF0 > 0) ? 'YIN+FFT' : 'YIN';
+        } else {
+            const canHold = status === 'ambiguous' || status === 'octave' || (status === 'unvoiced' && (engA.confidence || 0) > 0);
+            if (canHold && vapLastGoodF0 && now - vapLastGoodF0.t <= C.holdMs) {
+                S.f0 = vapLastGoodF0.f0; S.held = true; S.status = 'held'; S.source = 'HOLD';
+            } else {
+                S.f0 = 0; S.held = false; S.status = status; S.source = 'none';
+            }
+        }
+    }
+    /* Rev2.95 Added: 共通F0ステージ。メインループがF0を参照する「前」に同一フレームで Engine A→共有状態を更新する。
+       これによりCard1・スペクトル/倍音マーカー・ソノグラム・HNR・Khoomei各エンジンが、同一フレームの同じF0を参照する（前フレームの値が混ざらない）。
+       実行間引き(analysisIntervalMs)はRev2.94と同じ条件。間引き中は共有状態を更新せず、鮮度(500ms)を超えた値は参照側でUNVOICED扱いになる。 */
+    let vapStageEngA = null, vapStageFrameMs = -1, vapStageCostMs = 0;
+    function vapRunSharedF0Stage(snapshot) {
+        const now = snapshot.frameTimeMs;
+        if (vapStageFrameMs === now) return vapStageEngA;
+        if (cachedResult && (now - lastAnalysisTimeMs) < analysisIntervalMs && !state.recordingBaseline) return null;
+        const t0 = performance.now();
+        const engA = runEngineA(snapshot);
+        vapPublishSharedF0(engA, now);
+        { /* Engine B〜D・LPC・Khoomei判定・プロファイル比較・録音要約はすべて共通F0を参照する */
+            const S0 = window.VapSharedF0;
+            engA.f0Raw = engA.f0; engA.f0Status = S0.status; engA.f0Held = S0.held;
+            const okF0 = (S0.status === 'high') || (S0.status === 'low' && VAP_F0_CONFIG.khoomeiUseLowConf) || (S0.status === 'held' && VAP_F0_CONFIG.khoomeiUseHeld);
+            engA.f0 = (okF0 && S0.f0 > 0) ? S0.f0 : 0;
+        }
+        vapStageEngA = engA; vapStageFrameMs = now; vapStageCostMs = performance.now() - t0;
+        return engA;
+    }
+    window.__vapRunSharedF0 = function (snap) { try { vapRunSharedF0Stage(snap); } catch (err) { console.warn('[VapSharedF0] stage skipped:', err); } };
+    window.vapResetSharedF0 = function () { // Rev2.95: 入力切替/停止時に古いF0を残さない
+        const S = window.VapSharedF0;
+        S.f0 = 0; S.confidence = 0; S.status = 'unvoiced'; S.rawStatus = 'unvoiced'; S.held = false; S.yinF0 = 0; S.fftHarmF0 = 0; S.candF0 = 0; S.candSource = ''; S.source = 'none'; S.t = -1e9;
+        vapLastGoodF0 = null; vapStageEngA = null; vapStageFrameMs = -1; vapStageCostMs = 0;
+    };
     window.__updateKhoomeiFeatureBridge = function(snapshot) {
         try {
             state.snapshot = snapshot;
@@ -7535,13 +8033,14 @@ updateStatusSubWindow();
             }
 
             const t0 = performance.now();
-            const engA = runEngineA(snapshot);
+            const engA = vapRunSharedF0Stage(snapshot); // Rev2.95: メインループ冒頭で同フレームに実行済みならその結果を再利用
+            if (!engA) return;
             const engB = runEngineB(snapshot, engA);
             const engC = runEngineC(snapshot, engA, engB);
             const engD = runEngineD(snapshot, engA, engB);   // Rev2.7 Added: HII
             const engL = runEngineLPC(snapshot, engA);       // Rev2.7 Added: LPC F1-F3 / F23
             const res  = evaluateKhoomeiIntelligence(snapshot, engA, engB, engC, engD, engL);
-            const elapsed = performance.now() - t0;
+            const elapsed = performance.now() - t0 + (vapStageFrameMs === now ? vapStageCostMs : 0);
 
             avgProcessCostMs = avgProcessCostMs * 0.8 + elapsed * 0.2;
             if (avgProcessCostMs > 7.5 || snapshot.dt > 0.045) {
@@ -7993,17 +8492,19 @@ updateStatusSubWindow();
                 // Share APIが非AbortErrorで失敗した場合はフォールバックダウンロードを試行
             }
         }
+        let url = null;
         try {
-            const url = URL.createObjectURL(blob);
+            url = vapCreateObjectUrl(blob, 'export-dl');
             const a = document.createElement('a');
             a.style.display = 'none';
             a.href = url;
             a.download = fileName;
             document.body.appendChild(a);
             a.click();
-            setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
+            setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); vapRevokeObjectUrl(url); }, 300);
             return { outcome: 'COMPLETED', message: '保存完了（ダウンロード開始）' };
         } catch (dlErr) {
+            if (url) vapRevokeObjectUrl(url);
             return { outcome: 'ERROR', message: dlErr.message || 'ダウンロード処理に失敗しました' };
         }
     }
@@ -8105,6 +8606,356 @@ updateStatusSubWindow();
     updateBaselineButtonsUI();
     renderHistoryList();
     announceVerifyStoreStatus(); // Rev2.9 Added
+    // Rev2.92 Added: 録音保存時に添付する解析要約（録音終了時点の直近フレーム。録音全体の集計ではない）
+    window.getKhoomeiSummaryForRecording = function () {
+        const r = state.lastResult;
+        const prof = {}; ['A', 'B', 'C', 'D', 'E'].forEach(k => { prof[k] = !!state.baselineProfiles[k]; });
+        return {
+            levelCode: r ? r.levelCode : null,
+            f0: r && r.engA && r.engA.f0 > 0 ? Math.round(r.engA.f0 * 10) / 10 : null, // Rev2.95: 共通F0が確定していない場合は0ではなくnull
+            targetN: r && r.engB ? r.engB.targetN : null,
+            targetHz: r && r.engB ? Math.round(r.engB.targetHz) : null,
+            khoomeiResonanceIndex: r ? r.khoomeiResonanceIndex : null,
+            hii: r ? r.hii : null, f23ClusterScore: r ? r.f23ClusterScore : null,
+            evidenceGroups: r && r.evidenceGroups ? JSON.parse(JSON.stringify(r.evidenceGroups)) : null,
+            profilesRegistered: prof,
+            practiceSummary: state.practiceHistory && state.practiceHistory[0] ? JSON.parse(JSON.stringify(state.practiceHistory[0])) : null,
+            note: '録音終了時点の直近フレームの値（録音全体の集計ではない・判定精度は未検証）'
+        };
+    };
+})();
+restoreLatestRecording(); // Rev2.92 Added
+</script>
+<script>
+/* ==========================================================================
+   Rev2.93 Added: 録音管理UI・録音済み/リアルタイム波形（音量関連は一切変更しない）
+   ・既存の RecStore(IndexedDB) をそのまま再利用（スキーマ変更なし＝既存保存データと互換）
+   ・メイン解析ループには一切介入しない（analyserの読み取りのみ・独立rAF・モーダル表示中のみ動作）
+   ・このブロックが例外を出しても既存機能が止まらないよう全体をtry/catchで包む
+   ========================================================================== */
+(function () {
+    'use strict';
+    try {
+        const $ = (id) => document.getElementById(id);
+        const modal = $('recManagerModal');
+        if (!modal) return;
+        const el = {
+            status: $('rmStatus'), list: $('rmList'), detail: $('rmDetail'), info: $('rmInfo'),
+            name: $('rmName'), memo: $('rmMemo'), wave: $('rmWaveCanvas'), pan: $('rmPan'),
+            time: $('rmTime'), segs: $('rmSegs'), live: $('rmLiveCanvas'), liveToggle: $('rmLiveToggle'),
+            play: $('rmBtnPlay')
+        };
+        let selId = null, selRec = null, audioEl = null, audioUrl = null;
+        if (typeof vapRegisterActiveUrlProvider === 'function') {
+            vapRegisterActiveUrlProvider(() => (audioEl && audioUrl && !audioEl.paused && !audioEl.ended) ? audioUrl : null);
+        }
+        let peaks = null;            // {mn, mx, n, dur, thr}
+        let peakMnBuf = null, peakMxBuf = null; // Rev2.951: 波形ピーク解析バッファ再利用
+        let view = { start: 0, span: 1 };
+        let liveOn = true, rafId = 0, busy = false;
+        const LIVE_N = 360, liveEnv = new Float32Array(LIVE_N); let liveIdx = 0, tbuf = null;
+
+        const fmtDur = (s) => { s = Math.max(0, s || 0); const m = Math.floor(s / 60); return String(m).padStart(2, '0') + ':' + (s - m * 60).toFixed(1).padStart(4, '0'); };
+        const fmtSize = (b) => b >= 1048576 ? (b / 1048576).toFixed(2) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB';
+        const fmtDate = (iso) => { try { return new Date(iso).toLocaleString('ja-JP', { hour12: false }); } catch (e) { return String(iso || '-'); } };
+        function setStatus(msg, isErr) { el.status.textContent = msg || ''; el.status.style.color = isErr ? '#fca5a5' : '#38bdf8'; }
+        function mkLine(parent, label, value) {
+            const d = document.createElement('div');
+            const b = document.createElement('b'); b.textContent = label + ': '; b.style.color = '#7dd3fc';
+            d.appendChild(b); d.appendChild(document.createTextNode(String(value))); parent.appendChild(d);
+        }
+
+        /* ---------- 一覧 ---------- */
+        async function refreshList() {
+            el.list.textContent = '';
+            try {
+                const items = await RecStore.list();
+                let est = ''; try { const e = await RecStore.estimate(); if (e && e.quota) est = ` ／ 端末内使用量 ${(e.usage / 1048576).toFixed(1)}MB / 上限目安 ${(e.quota / 1048576).toFixed(0)}MB`; } catch (e2) {}
+                setStatus(`保存済み録音 ${items.length} 件${est}`, false);
+                if (!items.length) { const d = document.createElement('div'); d.textContent = '保存済みの録音はありません（REC停止時に自動保存されます）'; d.style.cssText = 'font-size:0.62rem;color:#94a3b8;padding:6px;'; el.list.appendChild(d); }
+                items.forEach((r) => {
+                    const row = document.createElement('div');
+                    row.style.cssText = 'padding:6px 8px;border-radius:5px;cursor:pointer;min-height:44px;border:1px solid ' + (r.id === selId ? '#38bdf8' : '#1e293b') + ';background:' + (r.id === selId ? 'rgba(2,132,199,0.25)' : '#0f172a') + ';';
+                    const t = document.createElement('div'); t.textContent = r.name || '(無題)'; t.style.cssText = 'font-size:0.7rem;font-weight:900;color:#fff;word-break:break-all;';
+                    const s = document.createElement('div'); s.style.cssText = 'font-size:0.55rem;color:#94a3b8;';
+                    const ext = (r.mimeType || '').split(';')[0].split('/')[1] || '?';
+                    s.textContent = `${fmtDate(r.savedAt)} ／ ${fmtDur(r.durationSec)} ／ ${ext} ／ ${fmtSize(r.sizeBytes || (r.blob && r.blob.size) || 0)}`;
+                    row.appendChild(t); row.appendChild(s);
+                    row.addEventListener('click', () => selectRec(r.id));
+                    el.list.appendChild(row);
+                });
+            } catch (e) {
+                setStatus(`⚠ 録音一覧を読み込めません（${(e && e.message) || '不明なエラー'}）。ページを再読み込みしても改善しない場合、ブラウザのストレージ設定をご確認ください。既存データは削除していません。`, true);
+            }
+        }
+
+        /* ---------- 選択・詳細 ---------- */
+        function stopAudio() {
+            if (audioEl) { try { audioEl.pause(); } catch (e) {} audioEl.onended = null; audioEl = null; }
+            if (audioUrl) { vapRevokeObjectUrl(audioUrl); audioUrl = null; }
+            el.play.textContent = '▶ 再生';
+        }
+        async function selectRec(id) {
+            if (busy) return; busy = true;
+            try {
+                stopAudio(); selId = id; peaks = null; el.segs.textContent = '波形を解析中…';
+                const rec = await RecStore.get(id);
+                if (!rec || !rec.blob) throw new Error('録音データを取得できませんでした（データが破損している可能性があります）');
+                selRec = rec;
+                el.detail.style.display = 'flex';
+                el.name.value = rec.name || ''; el.memo.value = rec.memo || '';
+                el.info.textContent = '';
+                mkLine(el.info, '録音日時', fmtDate(rec.savedAt));
+                if (rec.startedAt || rec.endedAt) mkLine(el.info, '開始〜終了', `${rec.startedAt ? fmtDate(rec.startedAt) : '-'} 〜 ${rec.endedAt ? fmtDate(rec.endedAt) : '-'}`);
+                mkLine(el.info, '録音時間', fmtDur(rec.durationSec));
+                mkLine(el.info, '形式', rec.mimeType || '-');
+                mkLine(el.info, '容量', fmtSize(rec.sizeBytes || rec.blob.size));
+                mkLine(el.info, 'サンプルレート', rec.sampleRate ? rec.sampleRate + 'Hz' : '不明');
+                mkLine(el.info, '録音モード', rec.mode || '-');
+                const a = rec.analysis;
+                if (a) {
+                    const parts = [];
+                    if (a.levelCode != null) parts.push('判定レベル ' + a.levelCode);
+                    if (a.f0 != null) parts.push('F0 ' + a.f0 + 'Hz');
+                    if (a.targetN != null) parts.push('狙い倍音 N=' + a.targetN + (a.targetHz ? ' (' + a.targetHz + 'Hz)' : ''));
+                    if (a.hii != null) parts.push('HII(独自) ' + (typeof a.hii === 'number' ? Math.round(a.hii * 10) / 10 : a.hii));
+                    if (a.khoomeiResonanceIndex != null) parts.push('KRI(独自) ' + (typeof a.khoomeiResonanceIndex === 'number' ? Math.round(a.khoomeiResonanceIndex * 10) / 10 : a.khoomeiResonanceIndex));
+                    if (a.f23ClusterScore != null) parts.push('F23(独自) ' + (typeof a.f23ClusterScore === 'number' ? Math.round(a.f23ClusterScore * 10) / 10 : a.f23ClusterScore));
+                    mkLine(el.info, '解析情報（録音終了時点の直近フレーム値・録音全体の集計ではない・暫定）', parts.length ? parts.join(' ／ ') : '値なし');
+                } else mkLine(el.info, '解析情報', 'なし');
+                audioUrl = vapCreateObjectUrl(rec.blob, 'mgr-play', { singleSlot: true });
+                await computePeaks(rec.blob);
+                view = { start: 0, span: 1 }; el.pan.value = 0;
+                drawWave(); setStatusSel();
+                refreshList();
+            } catch (e) {
+                setStatus(`⚠ 録音を開けません（${(e && e.message) || '不明なエラー'}）`, true);
+                el.segs.textContent = '';
+                if (audioUrl && !audioEl) { vapRevokeObjectUrl(audioUrl); audioUrl = null; } // Rev2.95: 失敗時にURLを残さない
+            } finally { busy = false; }
+        }
+        function setStatusSel() { setStatus(`選択中: ${selRec ? selRec.name : '-'}`, false); }
+
+        /* ---------- 録音済み波形 ---------- */
+        async function computePeaks(blob) {
+            const ab = await blob.arrayBuffer();
+            const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+            const octx = new OAC(1, 1, 44100);
+            const buf = await new Promise((res, rej) => { const p = octx.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(rej); });
+            const N = Math.max(1, Math.min(6000, buf.length));
+            if (!peakMnBuf || peakMnBuf.length < N) { peakMnBuf = new Float32Array(N); peakMxBuf = new Float32Array(N); }
+            const mn = peakMnBuf, mx = peakMxBuf, per = buf.length / N, nch = buf.numberOfChannels;
+            const chs = []; for (let c = 0; c < nch; c++) chs.push(buf.getChannelData(c));
+            let gmax = 0;
+            for (let i = 0; i < N; i++) {
+                const s0 = Math.floor(i * per), s1 = Math.max(s0 + 1, Math.floor((i + 1) * per));
+                let lo = 0, hi = 0;
+                for (let c = 0; c < nch; c++) { const d = chs[c]; for (let k = s0; k < s1; k++) { const v = d[k]; if (v < lo) lo = v; else if (v > hi) hi = v; } }
+                mn[i] = lo; mx[i] = hi; const p = Math.max(-lo, hi); if (p > gmax) gmax = p;
+            }
+            const thr = Math.max(0.01, gmax * 0.05);
+            peaks = { mn, mx, n: N, dur: buf.duration, thr, gmax };
+            // 区間抽出（振幅しきい値ベース。有声音判定ではない）
+            const bd = buf.duration / N, gapB = Math.ceil(0.2 / bd), minB = Math.ceil(0.1 / bd), segs = [];
+            let st = -1, last = -1;
+            for (let i = 0; i < N; i++) {
+                if (Math.max(-mn[i], mx[i]) > thr) { if (st < 0) st = i; else if (i - last > gapB) { if (last - st + 1 >= minB) segs.push([st, last]); st = i; } last = i; }
+            }
+            if (st >= 0 && last - st + 1 >= minB) segs.push([st, last]);
+            peaks.segs = segs.map(s => [s[0] * bd, (s[1] + 1) * bd]);
+            const voiced = peaks.segs.reduce((a, s) => a + (s[1] - s[0]), 0);
+            const txt = peaks.segs.slice(0, 8).map((s, i) => `${i + 1}: ${s[0].toFixed(2)}–${s[1].toFixed(2)}s`).join('　');
+            el.segs.textContent = `音が出ている区間（振幅基準・有声音判定ではありません）${peaks.segs.length}区間／合計${voiced.toFixed(1)}s（${(voiced / Math.max(0.001, buf.duration) * 100).toFixed(0)}%）　${txt}${peaks.segs.length > 8 ? ' …' : ''}`;
+        }
+        function sizeCanvas(cv) {
+            const dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr));
+            if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+            return cv.getContext('2d');
+        }
+        function drawWave() {
+            const cv = el.wave, g = sizeCanvas(cv), W = cv.width, H = cv.height;
+            g.clearRect(0, 0, W, H); g.fillStyle = '#020617'; g.fillRect(0, 0, W, H);
+            const mid = H / 2;
+            g.strokeStyle = 'rgba(148,163,184,0.45)'; g.lineWidth = 1;
+            g.beginPath(); g.moveTo(0, Math.round(mid) + 0.5); g.lineTo(W, Math.round(mid) + 0.5); g.stroke();
+            if (!peaks) return;
+            const n = peaks.n, b0 = view.start * n, bs = view.span * n / W;
+            const sc = (mid - 2) / Math.max(peaks.gmax, 1e-6);
+            const initIdx = Math.min(n - 1, Math.max(0, Math.floor(b0)));
+            let prevLast = (Math.abs(peaks.mx[initIdx]) >= Math.abs(peaks.mn[initIdx])) ? peaks.mx[initIdx] : peaks.mn[initIdx];
+            for (let x = 0; x < W; x++) {
+                const i0 = Math.floor(b0 + x * bs), i1 = Math.min(n, Math.max(i0 + 1, Math.floor(b0 + (x + 1) * bs)));
+                if (i0 >= n) break;
+                let lo = prevLast, hi = prevLast;
+                for (let i = i0; i < i1; i++) { if (peaks.mn[i] < lo) lo = peaks.mn[i]; if (peaks.mx[i] > hi) hi = peaks.mx[i]; }
+                const lastIdx = i1 - 1;
+                prevLast = (Math.abs(peaks.mx[lastIdx]) >= Math.abs(peaks.mn[lastIdx])) ? peaks.mx[lastIdx] : peaks.mn[lastIdx];
+                const silent = Math.max(-lo, hi) <= peaks.thr;
+                if (silent) { g.fillStyle = 'rgba(100,116,139,0.18)'; g.fillRect(x, 0, 1, H); }
+                g.fillStyle = silent ? '#475569' : '#38bdf8';
+                g.fillRect(x, mid - hi * sc, 1, Math.max(1, (hi - lo) * sc));
+            }
+            // 発声開始・終了マーカー
+            g.fillStyle = '#10b981'; peaks.segs.forEach(s => {
+                [s[0], s[1]].forEach((t, k) => { const f = (t / peaks.dur - view.start) / view.span; if (f >= 0 && f <= 1) { g.fillStyle = k ? '#f59e0b' : '#10b981'; g.fillRect(Math.round(f * W), 0, 2, H * 0.22); } });
+            });
+            // プレイヘッド
+            const ct = audioEl ? audioEl.currentTime : 0, pf = (ct / peaks.dur - view.start) / view.span;
+            if (pf >= 0 && pf <= 1) { g.fillStyle = '#ef4444'; g.fillRect(Math.round(pf * W) - 1, 0, 2, H); }
+            el.time.textContent = `${fmtDur(ct)} / ${fmtDur(peaks.dur)}`;
+        }
+        function setZoom(factor) {
+            const center = audioEl && peaks ? audioEl.currentTime / peaks.dur : view.start + view.span / 2;
+            view.span = Math.min(1, Math.max(1 / 64, view.span * factor));
+            view.start = Math.min(1 - view.span, Math.max(0, center - view.span / 2));
+            el.pan.value = view.span >= 1 ? 0 : Math.round(view.start / (1 - view.span) * 1000);
+            drawWave();
+        }
+        el.pan.addEventListener('input', () => { view.start = (parseFloat(el.pan.value) / 1000) * (1 - view.span); drawWave(); });
+        $('rmZoomIn').addEventListener('click', () => setZoom(0.5));
+        $('rmZoomOut').addEventListener('click', () => setZoom(2));
+        el.wave.addEventListener('pointerdown', (ev) => {
+            if (!peaks || !audioUrl) return;
+            const r = el.wave.getBoundingClientRect(), f = view.start + ((ev.clientX - r.left) / r.width) * view.span;
+            ensureAudio(); audioEl.currentTime = Math.min(peaks.dur, Math.max(0, f * peaks.dur)); drawWave();
+        });
+        function ensureAudio() {
+            if (audioEl || !audioUrl) return;
+            audioEl = new Audio(audioUrl); audioEl.preload = 'auto';
+            audioEl.onended = () => { el.play.textContent = '▶ 再生'; drawWave(); };
+        }
+        el.play.addEventListener('click', () => {
+            if (!selRec) return; ensureAudio();
+            if (audioEl.paused) { audioEl.play().then(() => { el.play.textContent = '■ 停止'; }).catch((e) => setStatus('⚠ 再生できません: ' + ((e && e.message) || ''), true)); }
+            else { audioEl.pause(); el.play.textContent = '▶ 再生'; }
+        });
+
+        /* ---------- 名称・メモ・削除・メイン読込 ---------- */
+        $('rmBtnRename').addEventListener('click', async () => {
+            if (!selRec) return; const v = el.name.value.trim(); if (!v) { setStatus('⚠ 録音名を入力してください', true); return; }
+            try { await RecStore.update(selRec.id, { name: v }); selRec.name = v; setStatus('✔ 名称を保存しました', false); refreshList(); } catch (e) { setStatus('⚠ 名称を保存できません: ' + ((e && e.message) || ''), true); }
+        });
+        $('rmBtnMemo').addEventListener('click', async () => {
+            if (!selRec) return;
+            try { await RecStore.update(selRec.id, { memo: el.memo.value }); selRec.memo = el.memo.value; setStatus('✔ メモを保存しました', false); } catch (e) { setStatus('⚠ メモを保存できません: ' + ((e && e.message) || ''), true); }
+        });
+        $('rmBtnDelete').addEventListener('click', async () => {
+            if (!selRec) return;
+            if (!window.confirm(`「${selRec.name || '(無題)'}」を端末内から削除します。元に戻せません。よろしいですか？`)) return;
+            try {
+                const id = selRec.id; stopAudio(); await RecStore.remove(id);
+                selId = null; selRec = null; peaks = null; el.detail.style.display = 'none';
+                await refreshList(); setStatus('✔ 削除しました（選択した1件のみ）', false);
+            } catch (e) { setStatus('⚠ 削除に失敗しました: ' + ((e && e.message) || ''), true); }
+        });
+        $('rmBtnLoad').addEventListener('click', () => {
+            if (!selRec) return;
+            if (currentMode !== 'IDLE') { setStatus('⚠ マイク/再生を停止してから読み込んでください', true); return; }
+            latestRecordedBlob = selRec.blob; vapRevokeObjectUrl(latestRecordedBlobUrl); latestRecordedBlobUrl = null; restoredRecordingMeta = selRec; // Rev2.94: 読込のたびにURLを増やさない
+            fileNameDisplay.textContent = `${selRec.name}（保存済み）`; btnFilePlay.disabled = false;
+            setStatus('✔ メイン画面の「再生」で解析再生できます', false);
+        });
+
+        /* ---------- リアルタイム波形（analyserは読み取りのみ） ----------
+           Rev2.94 Changed: ① 時間波形(Oscillogram: getFloatTimeDomainDataの正負振幅・ゼロライン・上り零交差トリガ) と
+           ② 音量包絡線(Amplitude Envelope) を別キャンバスで区別して表示。描画は約30fpsに制限し、バッファは再利用（毎フレームのnewなし） */
+        const envCv = $('rmEnvCanvas');
+        const LIVE_MIN_MS = 33; let lastLiveMs = 0, oscGain = 1;
+        function drawLive() {
+            let peak = 0, ok = false, n = 0, sr = 48000;
+            try {
+                if (typeof analyser !== 'undefined' && analyser) {
+                    if (!tbuf || tbuf.length !== analyser.fftSize) tbuf = new Float32Array(analyser.fftSize);
+                    analyser.getFloatTimeDomainData(tbuf);
+                    n = tbuf.length; ok = true; sr = (analyser.context && analyser.context.sampleRate) || 48000;
+                    for (let i = 0; i < n; i++) { const v = tbuf[i] < 0 ? -tbuf[i] : tbuf[i]; if (v > peak) peak = v; }
+                }
+            } catch (e) { ok = false; peak = 0; }
+            liveEnv[liveIdx] = peak; liveIdx = (liveIdx + 1) % LIVE_N;
+
+            // ① 時間波形
+            const cv = el.live, g = sizeCanvas(cv), W = cv.width, H = cv.height, mid = H / 2;
+            g.fillStyle = '#020617'; g.fillRect(0, 0, W, H);
+            g.strokeStyle = 'rgba(148,163,184,0.45)'; g.lineWidth = 1;
+            g.beginPath(); g.moveTo(0, Math.round(mid) + 0.5); g.lineTo(W, Math.round(mid) + 0.5); g.stroke();
+            if (ok && n > 16) {
+                /* Rev2.95 Changed: 表示窓は実サンプルレートから算出した固定時間幅(約30ms)。描画幅の各ピクセル区間の最小値・最大値を保持して描く
+                   （前ピクセルの終端値も含めて縦線を連結＝短いピークの欠落・波形の途切れなし）。無音時は増幅せず平坦線 */
+                const winN = Math.min(n - 2, Math.max(256, Math.round(sr * 0.030)));
+                let start = n - winN;
+                const lo = Math.max(1, n - winN * 2);
+                for (let i = lo; i < n - winN; i++) { if (tbuf[i - 1] < 0 && tbuf[i] >= 0) { start = i; break; } }
+                const end = start + winN;
+                let wp = 0; for (let i = start; i < end; i++) { const v = tbuf[i] < 0 ? -tbuf[i] : tbuf[i]; if (v > wp) wp = v; }
+                const silent = wp < 0.003;
+                oscGain = silent ? 1 : (oscGain * 0.9 + Math.min(40, Math.max(0.5, 0.9 / wp)) * 0.1);
+                const winMs = winN / sr * 1000;
+                g.strokeStyle = 'rgba(148,163,184,0.16)'; g.lineWidth = 1; g.beginPath();
+                for (let t = 5; t < winMs; t += 5) { const gx = Math.round(t / winMs * W) + 0.5; g.moveTo(gx, 0); g.lineTo(gx, H); }
+                g.stroke();
+                g.fillStyle = '#10b981'; g.strokeStyle = '#10b981';
+                const amp = mid - 2, spp = winN / W;
+                if (spp >= 1) {
+                    let prevLast = tbuf[start];
+                    for (let x = 0; x < W; x++) {
+                        const i0 = start + Math.floor(x * spp), i1 = Math.min(end, Math.max(i0 + 1, start + Math.floor((x + 1) * spp)));
+                        let mn = prevLast, mx = prevLast;
+                        for (let i = i0; i < i1; i++) { const v = tbuf[i]; if (v < mn) mn = v; if (v > mx) mx = v; }
+                        prevLast = tbuf[i1 - 1];
+                        const yTop = mid - Math.max(-1, Math.min(1, mx * oscGain)) * amp;
+                        const yBot = mid - Math.max(-1, Math.min(1, mn * oscGain)) * amp;
+                        g.fillRect(x, yTop, 1, Math.max(1, yBot - yTop));
+                    }
+                } else {
+                    g.lineWidth = Math.max(1, Math.round(W / 500)); g.beginPath();
+                    for (let i = 0; i < winN; i++) {
+                        const x = i / (winN - 1) * (W - 1), y = mid - Math.max(-1, Math.min(1, tbuf[start + i] * oscGain)) * amp;
+                        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+                    }
+                    g.stroke();
+                }
+                g.fillStyle = '#94a3b8'; g.font = Math.round(H * 0.16) + 'px sans-serif'; g.textAlign = 'left';
+                g.fillText(silent ? '無音（約' + Math.round(winMs) + 'ms窓）' : '約' + Math.round(winMs) + 'ms窓／5ms目盛／表示ゲイン×' + oscGain.toFixed(1), 4, Math.round(H * 0.18));
+            } else {
+                g.fillStyle = '#64748b'; g.font = Math.round(H * 0.18) + 'px sans-serif'; g.textAlign = 'left';
+                g.fillText('入力なし（マイク/REC/ファイル再生を開始してください）', 4, Math.round(H * 0.2));
+            }
+
+            // ② 音量包絡線
+            if (envCv) {
+                const g2 = sizeCanvas(envCv), W2 = envCv.width, H2 = envCv.height, mid2 = H2 / 2;
+                g2.fillStyle = '#020617'; g2.fillRect(0, 0, W2, H2);
+                for (let x = 0; x < W2; x++) {
+                    const v = liveEnv[(liveIdx + Math.floor(x / W2 * LIVE_N)) % LIVE_N], a = Math.min(1, v) * mid2;
+                    g2.fillStyle = v > 0.01 ? '#f59e0b' : '#334155';
+                    g2.fillRect(x, mid2 - a, 1, Math.max(1, a * 2));
+                }
+            }
+        }
+        el.liveToggle.addEventListener('click', () => { liveOn = !liveOn; el.liveToggle.textContent = liveOn ? '停止' : '開始'; });
+        function tick(ts) {
+            if (!modal.classList.contains('active')) { rafId = 0; return; }
+            if (liveOn && !document.hidden && (!ts || ts - lastLiveMs >= LIVE_MIN_MS)) { lastLiveMs = ts || 0; drawLive(); }
+            if (audioEl && !audioEl.paused && peaks) {
+                const f = audioEl.currentTime / peaks.dur;
+                if (f < view.start || f > view.start + view.span) { view.start = Math.min(1 - view.span, Math.max(0, f)); if (view.span < 1) el.pan.value = Math.round(view.start / (1 - view.span) * 1000); }
+                drawWave();
+            }
+            rafId = requestAnimationFrame(tick);
+        }
+
+        /* ---------- 開閉 ---------- */
+        function openMgr() { modal.classList.add('active'); refreshList(); if (selRec) drawWave(); if (!rafId) rafId = requestAnimationFrame(tick); }
+        function closeMgr() { modal.classList.remove('active'); stopAudio(); }
+        $('btnRecMgrClose').addEventListener('click', closeMgr);
+        const rmOpenBtn = $('btnRecMgrOpen'); // Rev2.94 Added: 明示的な「録音管理」ボタン
+        if (rmOpenBtn) rmOpenBtn.addEventListener('click', openMgr);
+        const fnd = $('fileNameDisplay');
+        if (fnd) { fnd.style.cursor = 'pointer'; fnd.title = 'タップで録音管理を開く'; fnd.addEventListener('click', openMgr); }
+        window.VAPOpenRecManager = openMgr;
+    } catch (err) {
+        console.error('Rev2.93 追加機能の初期化に失敗しました（既存機能は影響を受けません）:', err);
+    }
 })();
 </script>
 </body>
