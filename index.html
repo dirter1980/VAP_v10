@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Vocal Analyzer Pro v10.0 (Rev2.953)</title>
+    <title>Vocal Analyzer Pro v10.0 (Rev3.0)</title>
     <!-- HTML全体を高画質キャプチャするための外部ライブラリ -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
@@ -1353,18 +1353,31 @@
             border-bottom: 1.5px solid rgba(6, 182, 212, 0.55);
             gap: 4px;
         }
-        .kh-detail-title-group { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; }
-        .kh-detail-title { font-size: clamp(13px, 3.6vw, 16px); font-weight: 900; color: #22d3ee; white-space: nowrap; letter-spacing: -0.3px; overflow: hidden; text-overflow: ellipsis; }
+        .kh-detail-title-group { display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; overflow: hidden; }
+        .kh-detail-title { font-size: clamp(9.5px, 2.8vw, 14px); font-weight: 900; color: #22d3ee; white-space: nowrap; letter-spacing: -0.4px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        .kh-detail-status-badge {
+            font-size: clamp(10.5px, 2.9vw, 13px);
+            font-weight: 900;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.16);
+            border: 1.5px solid rgba(56, 189, 248, 0.7);
+            border-radius: 4px;
+            padding: 2px 7px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            line-height: 1.1;
+        }
         .kh-detail-mode-badge {
-            font-size: clamp(10px, 2.7vw, 12px);
+            font-size: clamp(9.5px, 2.5vw, 11.5px);
             font-weight: 900;
             color: #38bdf8;
             background: rgba(56, 189, 248, 0.18);
             border: 1px solid rgba(56, 189, 248, 0.65);
             border-radius: 4px;
-            padding: 2px 6px;
+            padding: 1.5px 5px;
             white-space: nowrap;
             flex-shrink: 0;
+            line-height: 1.1;
         }
         .kh-detail-mode-badge.is-post {
             color: #fca5a5;
@@ -1834,7 +1847,7 @@
 
     <!-- コントロールパネル (第6カード / 2×7グリッドへ拡張) -->
     <div class="card-common controls-grid-section">
-        <div class="controls-grid-header">コントロールパネル (v10.0 Rev2.953)</div>
+        <div class="controls-grid-header">コントロールパネル (v10.0 Rev3.0)</div>
         <div class="seven-cols-container">
             <div class="col-item">
                 <span class="col-label" style="color:var(--text-main)">閾値</span>
@@ -1963,7 +1976,7 @@
     <!-- Rev2.93 Added: 録音管理・波形モーダル（メイン画面のカード配置は変更しない。ファイル名表示のタップで開く） -->
     <div class="modal-overlay" id="recManagerModal">
         <div class="modal-header">
-            <div class="modal-title" style="color:#38bdf8;">録音管理・波形 (Rev2.953)</div>
+            <div class="modal-title" style="color:#38bdf8;">録音管理・波形 (Rev3.0)</div>
             <button type="button" class="btn-modal-close" id="btnRecMgrClose">閉じる</button>
         </div>
         <div class="modal-content-scroll" style="gap:8px;">
@@ -2009,7 +2022,7 @@
     <!-- SPEC 解析レンズ モーダル -->
     <div class="modal-overlay" id="specModal">
         <div class="modal-header">
-            <div class="modal-title">SPEC 解析レンズ v10.0 Rev2.953</div>
+            <div class="modal-title">SPEC 解析レンズ v10.0 Rev3.0</div>
             <button class="btn-modal-close" id="btnModalClose">閉じる</button>
         </div>
         <div class="modal-content-scroll" id="specAlgoListContainer"></div>
@@ -2223,6 +2236,7 @@
         <div class="kh-detail-header">
             <div class="kh-detail-title-group">
                 <span class="kh-detail-title">KHOOMEI INTELLIGENCE 2.9</span>
+                <span class="kh-detail-status-badge" id="khDetailStatusBadge">アイドル中</span>
                 <span class="kh-detail-mode-badge" id="khDetailSourceBadge">待機中</span>
             </div>
             <button type="button" class="kh-detail-back-btn" id="btnKhDetailBack">← 戻る</button>
@@ -2459,14 +2473,182 @@ const VAP_F0_CONFIG = { minHz: 100, maxHz: 550, confHigh: 0.60, confMin: 0.25, h
     /* Rev2.94 Added: Khoomei Intelligence Engineが評価に使うF0状態。既定は「HIGH CONFIDENCEのみ」。LOW/HELDは評価不能扱い（下記をtrueにすると従来のRev2.93に近い動作） */
     khoomeiUseLowConf: false, khoomeiUseHeld: false };
 window.VAP_F0_CONFIG = VAP_F0_CONFIG;
-/* 共通F0結果: Engine A の最終結果を status 付きで配信。status = high | low | octave | ambiguous | unvoiced */
-window.VapSharedF0 = { f0: 0, confidence: 0, status: 'unvoiced', rawStatus: 'unvoiced', held: false, yinF0: 0, fftHarmF0: 0, candF0: 0, candSource: '', source: 'none', t: -1e9 };
-/* Rev2.94 Added: アプリ全体のF0参照口。確定値(HIGH/LOW)と保持値(HELD)のみ f0 に入る。OCTAVE ERROR/AMBIGUOUS/UNVOICED では f0=0（候補値は cand のみ） */
-function vapGetSharedF0(nowMs) {
-    const S = window.VapSharedF0;
-    if (!(nowMs - S.t < 500)) return { fresh: false, f0: 0, cand: 0, status: 'unvoiced', confidence: 0, held: false, source: 'none' };
-    return { fresh: true, f0: S.f0 > 0 ? S.f0 : 0, cand: S.candF0 || 0, status: S.status, confidence: S.confidence, held: S.held, source: S.source };
+/* ========================================================================
+   Rev2.954 Added: F0 共通状態 sharedF0State（CONFIRMED / HELD / STALE / INVALID）
+   ・F0の値・有効性・鮮度・参照可否を、この1つのオブジェクトで一元管理する
+   ・書込みは updateSharedF0State / holdSharedF0 / invalidateSharedF0 / refreshSharedF0Freshness のみ
+   ・旧変数 f0HzValGlobal / f0ConfirmedGlobal / window.VapSharedF0 は、ここから派生する互換ミラー（独立した値を持たない）
+   ・時間定数（検出の実行周期とは独立）:
+       検出実行周期   : analysisIntervalMs（55〜110ms・負荷適応。今回変更なし）
+       鮮度判定周期   : 描画ループ毎フレーム（検出がスロットリングされても更新される）
+       CONFIRMED上限  : confirmedMaxAgeMs=200ms … 検出周期の上限110ms＋フレーム揺らぎ(dt上限45ms)＋余裕
+       HELD上限       : VAP_F0_CONFIG.holdMs(400ms) … Rev2.94で定めた既存の保持可能時間
+       STALE上限      : staleMaxAgeMs=1500ms … 参照用に古い値を残す上限。超過で値を破棄(INVALID)
+   ======================================================================== */
+// <VAP-F0-MODULE:BEGIN>
+const VAP_F0_STATUS = Object.freeze({ CONFIRMED: 'CONFIRMED', HELD: 'HELD', STALE: 'STALE', INVALID: 'INVALID' });
+const VAP_F0_TIMING = { confirmedMaxAgeMs: 200, staleMaxAgeMs: 1500 };
+function vapF0HoldMaxAgeMs() { return Math.max(VAP_F0_TIMING.confirmedMaxAgeMs, (VAP_F0_CONFIG && VAP_F0_CONFIG.holdMs) || 400); }
+const sharedF0State = {
+    valueHz: 0,            // 最後に取得した確定F0（HELD/STALE中は参照用に保持。INVALIDでは0）
+    status: 'INVALID',     // CONFIRMED | HELD | STALE | INVALID
+    updatedAt: -1e9,       // 最後に有効な検出が行われた時刻(ms)
+    ageMs: Infinity,       // updatedAt からの経過時間(ms)
+    confidence: 0,         // 確定時の検出信頼度(%)
+    source: 'none',        // 検出元（YIN / YIN+FFT / HOLD / none）
+    reason: 'init',        // 現在の状態になった理由（detect-fail / silence / no-update / hold-expired / expired / exception / reset ...）
+    engineStatus: 'unvoiced', // Engine Aの最新判定（high / low / octave / ambiguous / range / unvoiced）
+    rawConfidence: 0,      // 直近のEngine A実行時の信頼度(%)
+    candHz: 0, candSource: '', yinF0: 0, fftHarmF0: 0,
+    lastRunAt: -1e9,       // Engine Aが最後に「実行された」時刻（スロットリング中は更新されない）
+    lastRefreshMs: -1e9,   // 鮮度を最後に評価した時刻（単調増加）
+    lastGoodHz: 0, lastGoodAt: -1e9, // 連続性判定・保持判定用（確定値のみが書き込む）
+    lastError: null
+};
+window.sharedF0State = sharedF0State;
+window.VapSharedF0 = { f0: 0, confidence: 0, status: 'unvoiced', rawStatus: 'unvoiced', held: false, yinF0: 0, fftHarmF0: 0, candF0: 0, candSource: '', source: 'none', t: -1e9 }; // 旧互換ミラー（読み取り専用扱い）
+let vapF0DegradeHook = null;
+window.__vapSetF0DegradeHook = function (fn) { vapF0DegradeHook = (typeof fn === 'function') ? fn : null; };
+function vapF0Degrade(newStatus) { if (vapF0DegradeHook) { try { vapF0DegradeHook(newStatus); } catch (e) {} } }
+function vapF0ValidHz(v) { return typeof v === 'number' && isFinite(v) && v >= VAP_F0_CONFIG.minHz && v <= VAP_F0_CONFIG.maxHz; }
+function vapF0NowMs(n) { return (typeof n === 'number' && isFinite(n)) ? n : ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()); }
+function vapF0LegacyStatus(S) {
+    if (S.status === 'CONFIRMED') return S.engineStatus === 'low' ? 'low' : 'high';
+    if (S.status === 'HELD') return 'held';
+    if (S.status === 'STALE') return 'unvoiced';
+    return S.engineStatus || 'unvoiced';
 }
+function vapF0MirrorLegacy() { // 旧互換: window.VapSharedF0 は sharedF0State からのみ更新する
+    const S = sharedF0State, L = window.VapSharedF0;
+    L.f0 = ((S.status === 'CONFIRMED' || S.status === 'HELD') && S.valueHz > 0) ? S.valueHz : 0;
+    L.confidence = S.rawConfidence; L.status = vapF0LegacyStatus(S); L.rawStatus = S.engineStatus; L.held = S.status === 'HELD';
+    L.yinF0 = S.yinF0; L.fftHarmF0 = S.fftHarmF0; L.candF0 = S.candHz; L.candSource = S.candSource; L.source = S.source; L.t = S.lastRunAt;
+    // 旧変数も状態変更の瞬間に同期する（入力停止でループが止まっても、古いF0が旧変数に残らない）。通常フレームでは vapSyncLegacyF0Globals が同じ値で上書きする
+    f0HzValGlobal = L.f0;                                                       // Card1・スペクトルF0基準（CONFIRMED または 保持タグ付きHELD）
+    f0ConfirmedGlobal = (S.status === 'CONFIRMED' && S.valueHz > 0) ? S.valueHz : 0; // 倍音・ソノグラム・HNR（CONFIRMEDのみ）
+}
+/* 有効なF0が検出されたときだけ呼ぶ。無効な値は CONFIRMED にしない（falseを返す） */
+function updateSharedF0State(hz, confidencePct, source, nowMs, engineStatus, extra) {
+    if (!vapF0ValidHz(hz) || !(typeof nowMs === 'number' && isFinite(nowMs))) return false;
+    const S = sharedF0State;
+    S.valueHz = hz; S.status = 'CONFIRMED'; S.updatedAt = nowMs; S.ageMs = 0;
+    S.confidence = confidencePct || 0; S.rawConfidence = confidencePct || 0; S.source = source || 'unknown'; S.reason = '';
+    S.engineStatus = (engineStatus === 'low') ? 'low' : 'high';
+    S.candHz = 0; S.candSource = '';
+    S.yinF0 = (extra && extra.yinF0) || 0; S.fftHarmF0 = (extra && extra.fftHarmF0) || 0;
+    S.lastRunAt = nowMs; if (nowMs > S.lastRefreshMs) S.lastRefreshMs = nowMs;
+    S.lastGoodHz = hz; S.lastGoodAt = nowMs;
+    vapF0MirrorLegacy();
+    return true;
+}
+function vapF0CanHold(nowMs) {
+    const S = sharedF0State, age = nowMs - S.lastGoodAt;
+    return S.lastGoodHz > 0 && age >= 0 && age <= vapF0HoldMaxAgeMs();
+}
+/* 検出を実行した結果が一時的に不成立のとき、直前の確定値を保持可能時間内だけ HELD として保持する（現在の検出値ではない） */
+function holdSharedF0(nowMs, info) {
+    if (!vapF0CanHold(nowMs)) return false;
+    const S = sharedF0State; info = info || {};
+    S.valueHz = S.lastGoodHz; S.status = 'HELD'; S.updatedAt = S.lastGoodAt; S.ageMs = nowMs - S.lastGoodAt;
+    S.reason = info.reason || 'detect-fail'; S.source = 'HOLD'; S.confidence = 0;
+    S.engineStatus = info.engineStatus || 'unvoiced'; S.rawConfidence = info.confidence || 0;
+    S.candHz = info.candHz || 0; S.candSource = info.candSource || ''; S.yinF0 = info.yinF0 || 0; S.fftHarmF0 = info.fftHarmF0 || 0;
+    S.lastRunAt = nowMs; if (nowMs > S.lastRefreshMs) S.lastRefreshMs = nowMs;
+    vapF0Degrade('HELD'); vapF0MirrorLegacy();
+    return true;
+}
+/* 現在有効なF0が存在しない状態にする。info.ran=true は「検出を実行した結果の失敗」、無指定は外部要因（停止・切断・例外等）。
+   info.dropHold=true なら直前値の保持権も破棄する（リセット・入力停止・例外・音源変更） */
+function invalidateSharedF0(reason, nowMs, info) {
+    const S = sharedF0State; info = info || {};
+    const t = vapF0NowMs(nowMs);
+    S.valueHz = 0; S.status = 'INVALID'; S.reason = reason || 'unspecified'; S.confidence = 0; S.source = 'none';
+    S.engineStatus = info.engineStatus || 'unvoiced'; S.rawConfidence = info.confidence || 0;
+    S.candHz = info.candHz || 0; S.candSource = info.candSource || ''; S.yinF0 = info.yinF0 || 0; S.fftHarmF0 = info.fftHarmF0 || 0;
+    if (info.ran) S.lastRunAt = t;
+    if (info.dropHold) { S.lastGoodHz = 0; S.lastGoodAt = -1e9; S.updatedAt = -1e9; S.lastRunAt = -1e9; }
+    S.ageMs = S.updatedAt > -1e8 ? Math.max(0, t - S.updatedAt) : Infinity;
+    if (t > S.lastRefreshMs) S.lastRefreshMs = t;
+    vapF0Degrade('INVALID'); vapF0MirrorLegacy();
+}
+/* 鮮度更新: 描画ループが毎フレーム呼ぶ。検出処理（Engine A）がスロットリングで実行されないフレームでも経過時間を進め、
+   CONFIRMED → HELD → STALE → INVALID を時間だけで遷移させる（昇格は updateSharedF0State のみ）。 */
+function refreshSharedF0Freshness(nowMs) {
+    const S = sharedF0State;
+    let t = vapF0NowMs(nowMs);
+    if (t < S.lastRefreshMs) t = S.lastRefreshMs; // 時刻の巻き戻りで状態が逆行しない
+    S.lastRefreshMs = t;
+    if (S.status === 'INVALID') { S.ageMs = S.updatedAt > -1e8 ? Math.max(0, t - S.updatedAt) : Infinity; return S; }
+    if (!(S.updatedAt > -1e8) || !(S.valueHz > 0)) { invalidateSharedF0('no-value', t, { dropHold: true }); return S; }
+    const age = Math.max(0, t - S.updatedAt);
+    S.ageMs = age;
+    let next = S.status;
+    if (age > VAP_F0_TIMING.staleMaxAgeMs) next = 'INVALID';
+    else if (age > vapF0HoldMaxAgeMs()) next = 'STALE';
+    else if (age > VAP_F0_TIMING.confirmedMaxAgeMs && S.status === 'CONFIRMED') next = 'HELD';
+    if (next === S.status) return S;
+    if (next === 'INVALID') { invalidateSharedF0('expired', t, {}); return S; }
+    S.status = next;
+    S.reason = (next === 'HELD') ? 'no-update' : 'hold-expired';
+    S.confidence = 0; S.source = (next === 'HELD') ? 'HOLD' : 'STALE';
+    vapF0Degrade(next); vapF0MirrorLegacy();
+    return S;
+}
+function getSharedF0State(nowMs) { return refreshSharedF0Freshness(nowMs); } // 参照専用（呼び出し側は書き換えない）
+/* 機能ごとの参照ポリシー。
+   held: false=HELDは使わない / 'labeled'=保持表示（タグ付き）に限り使用 / 'config'=VAP_F0_CONFIG.khoomeiUseHeld がtrueのときのみ
+   requireHigh: true=engineStatusがhighのCONFIRMEDのみ（LOW信頼は allowLowConf が許可するコンシューマーのみ使用）
+   allowLowConf: 'khoomeiConfig'=VAP_F0_CONFIG.khoomeiUseLowConf がtrueのときのみ / true=常に許可 / false=不許可
+   STALE/INVALIDはどの機能でも使用不可 */
+const VAP_F0_CONSUMER_POLICY = {
+    card1:          { held: 'labeled', requireHigh: false, allowLowConf: true },
+    spectrumMarker: { held: 'labeled', requireHigh: false, allowLowConf: true },
+    harmonicMarker: { held: false,     requireHigh: false, allowLowConf: true },
+    sonogram:       { held: false,     requireHigh: false, allowLowConf: true },
+    hnr:            { held: false,     requireHigh: false, allowLowConf: true },
+    lpc:            { held: false,     requireHigh: true,  allowLowConf: false },
+    khoomei:        { held: 'config',  requireHigh: true,  allowLowConf: 'khoomeiConfig' },
+    summary:        { held: false,     requireHigh: true,  allowLowConf: false },
+    detail:         { held: false,     requireHigh: true,  allowLowConf: false }
+};
+function getSharedF0ForConsumer(consumer, nowMs) {
+    const S = refreshSharedF0Freshness(nowMs);
+    const p = VAP_F0_CONSUMER_POLICY[consumer] || { held: false, requireHigh: true, allowLowConf: false };
+    const out = { consumer: consumer, hz: 0, usable: false, labeledHold: false, status: S.status, engineStatus: S.engineStatus,
+                  ageMs: S.ageMs, confidence: S.confidence, source: S.source, candHz: S.candHz, candSource: S.candSource };
+    if (!vapF0ValidHz(S.valueHz)) return out;
+    if (S.status === 'CONFIRMED') {
+        if (p.requireHigh && S.engineStatus !== 'high') {
+            const allowLow = (p.allowLowConf === true) || (p.allowLowConf === 'khoomeiConfig' && !!VAP_F0_CONFIG.khoomeiUseLowConf);
+            if (!allowLow) return out;
+        }
+        out.hz = S.valueHz; out.usable = true;
+    } else if (S.status === 'HELD') {
+        const allow = (p.held === 'labeled') || (p.held === 'config' && !!VAP_F0_CONFIG.khoomeiUseHeld);
+        if (allow) { out.hz = S.valueHz; out.usable = true; out.labeledHold = true; }
+    }
+    return out;
+}
+/* 旧互換の参照口（Card1の状態タグ・候補表示用）。数値の採否は getSharedF0ForConsumer を使う */
+function vapGetSharedF0(nowMs) {
+    const S = refreshSharedF0Freshness(nowMs);
+    const st = S.status;
+    if (st === 'CONFIRMED') return { fresh: true, stale: false, f0: S.valueHz, cand: 0, status: S.engineStatus, confidence: S.confidence, held: false, source: S.source, state: st };
+    if (st === 'HELD') return { fresh: true, stale: false, f0: S.valueHz, cand: S.candHz, status: 'held', confidence: S.rawConfidence, held: true, source: 'HOLD', state: st };
+    if (st === 'STALE') return { fresh: false, stale: true, f0: 0, cand: 0, status: 'unvoiced', confidence: 0, held: false, source: 'none', state: st };
+    const runFresh = S.lastRunAt > -1e8 && (S.lastRefreshMs - S.lastRunAt) < VAP_F0_TIMING.confirmedMaxAgeMs;
+    return { fresh: runFresh, stale: false, f0: 0, cand: runFresh ? S.candHz : 0, status: runFresh ? S.engineStatus : 'unvoiced', confidence: S.rawConfidence, held: false, source: 'none', state: st };
+}
+/* 旧変数 f0HzValGlobal / f0ConfirmedGlobal の唯一の書込み口。
+   f0HzValGlobal  = スペクトルのF0基準表示・Card1（CONFIRMED、または保持タグ付きのHELD）
+   f0ConfirmedGlobal = 倍音マーカー・ソノグラム・HNR（CONFIRMEDのみ） */
+function vapSyncLegacyF0Globals(nowMs, legacyMode, legacyHz) {
+    if (legacyMode) { const v = legacyHz > 0 ? legacyHz : 0; f0HzValGlobal = v; f0ConfirmedGlobal = v; return 'legacy'; }
+    f0HzValGlobal = getSharedF0ForConsumer('spectrumMarker', nowMs).hz;
+    f0ConfirmedGlobal = getSharedF0ForConsumer('harmonicMarker', nowMs).hz;
+    return 'shared';
+}
+// <VAP-F0-MODULE:END>
 function vapF0StatusShort(engA) {
     const st = engA && engA.f0Status;
     const map = { high: 'HIGH', low: 'LOW', octave: 'OCTAVE ERR', ambiguous: 'AMBIGUOUS', range: 'RANGE LIMIT', unvoiced: 'UNVOICED', held: 'HELD' };
@@ -2591,14 +2773,27 @@ function showStoreToast(text, isError) {
     clearTimeout(showStoreToast._t);
     showStoreToast._t = setTimeout(() => { el.style.display = 'none'; }, isError ? 10000 : 5000);
 }
-async function persistRecordedBlob(blob, fileName, mime) {
+// Rev2.964 Fixed: A-4 直近に読み込んだ／作成した音声BlobをSAVE対象として追跡
+let vapSaveSource = null;
+function vapSetSaveSource(blob) { if (blob && blob.size > 0) vapSaveSource = blob; }
+async function vapResolveSaveBlob() {
+    if (vapSaveSource && vapSaveSource.size > 0) return vapSaveSource;
+    let b = latestRecordedBlob;
+    if (!b && lastFileBlobRef) b = lastFileBlobRef;
+    if (!b && lastFileObjectURL) { try { b = await (await fetch(lastFileObjectURL)).blob(); } catch (e) {} }
+    return b || null;
+}
+
+// Rev2.964 Fixed: A-1 省略可能なmeta・sampleRateを受け取り中断保存でもメタ情報を保持
+async function persistRecordedBlob(blob, fileName, mime, meta, sampleRate) {
+    const srcMeta = meta || recordingSession;
     const rec = {
         id: 'rec_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8),
         name: fileName, memo: '', savedAt: new Date().toISOString(), updatedAt: null,
-        startedAt: recordingSession.startedAt || null, endedAt: recordingSession.endedAt || null,
-        durationSec: recordingSession.durationSec, mimeType: mime, sizeBytes: blob.size,
-        sampleRate: audioCtx ? audioCtx.sampleRate : null, mode: 'REC',
-        analysis: (typeof window.getKhoomeiSummaryForRecording === 'function') ? window.getKhoomeiSummaryForRecording() : null,
+        startedAt: srcMeta.startedAt || null, endedAt: srcMeta.endedAt || null,
+        durationSec: srcMeta.durationSec, mimeType: mime, sizeBytes: blob.size,
+        sampleRate: (typeof sampleRate === 'number') ? sampleRate : (audioCtx ? audioCtx.sampleRate : null), mode: 'REC',
+        analysis: meta ? (meta.analysis ?? null) : ((typeof window.getKhoomeiSummaryForRecording === 'function') ? window.getKhoomeiSummaryForRecording() : null),
         blob: blob
     };
     showStoreToast('録音を端末内へ保存中…', false);
@@ -2616,6 +2811,7 @@ async function restoreLatestRecording() {
         if (!list.length || latestRecordedBlob) return;
         const r = list[0];
         latestRecordedBlob = r.blob;
+        vapSetSaveSource(latestRecordedBlob); // Rev2.964 Fixed: A-4
         vapRevokeObjectUrl(latestRecordedBlobUrl); latestRecordedBlobUrl = null; // Rev2.94: 未使用のURLを作らない（再生時にstartFileModeが1本だけ作成）
         restoredRecordingMeta = r;
         fileNameDisplay.textContent = `${r.name}（保存済み）`;
@@ -2635,12 +2831,14 @@ function finalizeRecordingSession(endIso) {
     recordingSession.isPaused = false;
     if (!recordingSession.endedAt) {
         recordingSession.endedAt = endIso || new Date().toISOString();
+        try { recordingSession.endF0 = getSharedF0ForConsumer('summary', performance.now()); } catch (e) { recordingSession.endF0 = null; } // Rev2.954: 録音終了時点の共通F0状態（リセット前に1回だけ採取）
     }
     if (recordingSession.startedAt) {
         recordingSession.durationSec = Math.round((recordingSession.accumulatedActiveMs / 1000) * 100) / 100;
     }
 }
 let lastFileObjectURL = null;
+let lastFileBlobRef = null; // Rev2.954: FILE音源のBlob参照（保存時用）。URLをリセットで解放しても保存できるようにする
 
 let nrState = 0; 
 let nrHighpass = null;
@@ -2919,7 +3117,8 @@ let currentStableColor = "#ffffff";
 let statusStableElapsedSec = 0;
 const STATUS_STABLE_DURATION_SEC = 0.25;
 
-let f0HzValGlobal = 0;
+let f0HzValGlobal = 0;       // Rev2.954: 書込みは vapSyncLegacyF0Globals() のみ（sharedF0State からの派生値）
+let f0ConfirmedGlobal = 0;    // Rev2.954: 同上（CONFIRMEDのみ）
 let maxHzGlobal = 0;
 let vapF0MarkTag = '';        // Rev2.94 Added: スペクトル上のF0マーカーに付ける状態タグ
 let vapUnifiedF0Db = -120;    // Rev2.94 Added: 共通F0位置のスペクトルレベル(平滑)
@@ -2940,14 +3139,20 @@ btnManualDetailClose.addEventListener('click', () => manualDetailModal.classList
 
 function updateStatusSubWindow() {
     const isAccompanimentActive = isBgmPlaying || isTaikoPlaying;
+    let statusLabel = "";
     if (currentMode === "MIC" || currentMode === "REC") {
-        statusSubWindow.textContent = isAccompanimentActive ? "マイク解析中(伴奏中)" : "マイク解析中";
+        statusLabel = isAccompanimentActive ? "マイク解析中(伴奏中)" : "マイク解析中";
     } else if (currentMode === "TEST") {
-        statusSubWindow.textContent = "TEST音源";
+        statusLabel = "TEST音源";
     } else if (currentMode === "FILE") {
-        statusSubWindow.textContent = "ファイル解析";
+        statusLabel = "ファイル解析";
     } else {
-        statusSubWindow.textContent = isAccompanimentActive ? "▶︎伴奏中" : "アイドル中";
+        statusLabel = isAccompanimentActive ? "▶︎伴奏中" : "アイドル中";
+    }
+    statusSubWindow.textContent = statusLabel;
+    const khDetailStatusBadge = document.getElementById('khDetailStatusBadge');
+    if (khDetailStatusBadge && khDetailStatusBadge.textContent !== statusLabel) {
+        khDetailStatusBadge.textContent = statusLabel;
     }
 }
 
@@ -3063,10 +3268,16 @@ bgmFileInput.addEventListener('change', (e) => {
     if (!file) return;
     bgmFileName = file.name;
     bgmModalFileName.textContent = bgmFileName;
+    /* Rev2.954 Changed: 旧BGMを先に完全に切り離してから新URLを作る（pause → src解除 → load → 旧URL解放 → 新URL生成 → 新要素へ割当）。
+       旧URLが解放できなかった場合も台帳に残り、使用終了後に自動で再試行される。音量・ゲイン関連の処理は一切変更していない */
+    if (bgmElement) {
+        try { bgmElement.pause(); } catch (e2) {}
+        try { bgmElement.removeAttribute('src'); } catch (e2) {}
+        try { bgmElement.load(); } catch (e2) {}
+    }
     if (bgmFileObjectUrl) { vapRevokeObjectUrl(bgmFileObjectUrl); bgmFileObjectUrl = null; }
     bgmFileObjectUrl = vapCreateObjectUrl(file, 'bgm-audio', { singleSlot: true });
 
-    if (bgmElement) { bgmElement.pause(); bgmElement.src = ""; }
     bgmElement = document.createElement('audio');
     bgmElement.preload = 'auto';
     bgmElement.loop = true;
@@ -3280,7 +3491,7 @@ async function triggerSnapshot() {
                 if (navigator.canShare && navigator.canShare({ files: [snapshotFile] })) {
                     try { await navigator.share({ files: [snapshotFile], title: 'Vocal Analyzer スナップショット' }); return; } catch (err) { if (err.name === 'AbortError') return; }
                 }
-                const url = vapCreateObjectUrl(blob, 'snapshot-dl');
+                const url = vapCreateObjectUrl(blob, 'snapshot-dl', { holdMs: VAP_DL_HOLD_MS });
                 const a = document.createElement('a');
                 a.style.display = 'none'; a.href = url; a.download = fileName;
                 document.body.appendChild(a); a.click();
@@ -3301,7 +3512,6 @@ function updateSpectrumPrePostVisuals() {
     const labelText = isPost ? "POST解析" : "PRE解析";
     const khoomeiCardEl = document.getElementById('khoomeiCard');
     const specAnalysisBadgeKh = document.getElementById('specAnalysisBadgeKh');
-    const khDetailSourceBadge = document.getElementById('khDetailSourceBadge');
 
     if (isPost) {
         spectrumCard.classList.add('post-active');
@@ -3311,9 +3521,7 @@ function updateSpectrumPrePostVisuals() {
     if (khoomeiCardEl) {
         khoomeiCardEl.classList.toggle('post-active', isPost);
     }
-    if (khDetailSourceBadge) {
-        khDetailSourceBadge.classList.toggle('is-post', isPost);
-    }
+    syncKhoomeiDetailModeBadge(); // Rev2.954: ホーミー詳細画面のバッジは globalPrePostMode を唯一の情報源として文字・色を同時に更新
 
     if (specAnalysisBadgeStd) {
         specAnalysisBadgeStd.textContent = labelText;
@@ -3329,6 +3537,27 @@ function updateSpectrumPrePostVisuals() {
     }
 }
 
+/* Rev2.954 Added: ホーミー詳細画面のPRE/POSTバッジ同期。
+   唯一の正規情報源は globalPrePostMode（スナップショット内の古い prePostMode は参照しない）。
+   DOMが無い・状態取得に失敗した場合は画面を壊さず、既定(PRE)で安全に処理する。 */
+function syncKhoomeiDetailModeBadge() {
+    try {
+        if (typeof updateStatusSubWindow === 'function') updateStatusSubWindow();
+        const el = document.getElementById('khDetailSourceBadge');
+        if (!el) return;
+        let isPost = false;
+        try { isPost = (globalPrePostMode === "POST"); } catch (e) { isPost = false; }
+        let suffix = '';
+        try { if (typeof window.__vapIsLoadThrottled === 'function' && window.__vapIsLoadThrottled()) suffix = '｜解析負荷調整中'; } catch (e) {}
+        const text = (isPost ? 'POST解析' : 'PRE解析') + suffix;
+        if (el.textContent !== text) el.textContent = text;
+        el.classList.toggle('is-post', isPost);
+    } catch (err) { /* 表示更新の失敗で解析・描画を止めない */ }
+}
+window.syncKhoomeiDetailModeBadge = syncKhoomeiDetailModeBadge;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncKhoomeiDetailModeBadge(); }); // 画面再表示時
+window.addEventListener('pageshow', () => syncKhoomeiDetailModeBadge());
+
 btnPrePost.addEventListener('click', () => {
     if (globalPrePostMode === "PRE") {
         globalPrePostMode = "POST";
@@ -3340,6 +3569,7 @@ btnPrePost.addEventListener('click', () => {
         btnPrePost.classList.remove('post-mode');
     }
     updateSpectrumPrePostVisuals();
+    if (typeof window.__vapOnPrePostChanged === 'function') window.__vapOnPrePostChanged(); // Rev2.954: 旧モードで計算済みの結果キャッシュを破棄し、次フレームで再計算
 });
 
 function updateHorizontalSliderProgress(slider, fillElement) {
@@ -3523,11 +3753,24 @@ sonoTimeSlider.addEventListener('input', (e) => {
 btnSpec.addEventListener('click', () => specModal.classList.add('active'));
 btnModalClose.addEventListener('click', () => specModal.classList.remove('active'));
 
+let specDpr = 1;
+let specLogicalW = 0;
+let specLogicalH = 0;
+
 function resizeCanvas() {
-    canvas.width = canvas.clientWidth;
-    canvas.height = canvas.clientHeight;
+    const cw = canvas.clientWidth;
+    const ch = canvas.clientHeight;
+    if (!cw || !ch) return;
+    specDpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+    specLogicalW = cw;
+    specLogicalH = ch;
+    canvas.width = Math.round(cw * specDpr);
+    canvas.height = Math.round(ch * specDpr);
+    ctx.setTransform(specDpr, 0, 0, specDpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+
     const targetWidth = 1200, labelAreaHeight = 14;
-    const targetHeight = Math.max(50, canvas.height - labelAreaHeight);
+    const targetHeight = Math.max(50, Math.round((ch - labelAreaHeight) * specDpr));
 
     if (sonogramCanvas.width !== targetWidth || sonogramCanvas.height !== targetHeight) {
         const tempCanvas = document.createElement('canvas');
@@ -3655,9 +3898,32 @@ function formatTime(seconds) {
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 }
 
+// Rev2.964 Fixed: A-3 モード開始競合・連打防止用の世代管理
+let vapModeGen = 0, vapStartingKind = null;
+function vapBeginStart(kind) {
+    if (vapStartingKind === kind) return -1;
+    masterReset();
+    vapStartingKind = kind;
+    return vapModeGen;
+}
+function vapIsCurrent(gen) { return gen === vapModeGen; }
+function vapEndStart(kind, gen) { if (gen === vapModeGen && vapStartingKind === kind) vapStartingKind = null; }
+
 function masterReset() {
-    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    vapModeGen++; vapStartingKind = null; // Rev2.964 Fixed: A-3 進行中の非同期開始処理を無効化
+    // Rev2.965 Fixed: B-2 停止要求済み〜onstop未発火の録音器も中断扱いにして後続モードの潰れを防ぐ
+    if (mediaRecorder && (mediaRecorder.state !== 'inactive' || (mediaRecorder._vapSess && !mediaRecorder._vapSess.done))) {
         finalizeRecordingSession(new Date().toISOString());
+        // Rev2.964 Fixed: A-1 stop()前に中断フラグとメタ情報をスナップショット
+        if (mediaRecorder._vapSess) {
+            mediaRecorder._vapSess.interrupted = true;
+            mediaRecorder._vapSess.meta = {
+                startedAt: recordingSession.startedAt || null,
+                endedAt: recordingSession.endedAt || null,
+                durationSec: recordingSession.durationSec,
+                analysis: (typeof window.getKhoomeiSummaryForRecording === 'function') ? window.getKhoomeiSummaryForRecording() : null
+            };
+        }
         try { mediaRecorder.stop(); } catch(e){}
     }
     mediaRecorder = null; recordedChunks = [];
@@ -3665,14 +3931,46 @@ function masterReset() {
     if (testOscillator) { try { testOscillator.stop(); testOscillator.disconnect(); } catch(e){} testOscillator = null; }
     if (testGain) { try { testGain.disconnect(); } catch(e){} testGain = null; }
     if (mockTimer) { clearInterval(mockTimer); mockTimer = null; }
-    if (audioElement) { try { audioElement.pause(); audioElement.currentTime = 0; audioElement.src = ""; audioElement.remove(); } catch(e){} audioElement = null; }
-    if (lastFileObjectURL && currentMode !== "FILE") { vapRevokeObjectUrl(lastFileObjectURL); lastFileObjectURL = null; } // Rev2.952: 非再生中残留URLの確実解放
-    if (audioElementSource) { try { audioElementSource.disconnect(); } catch(e){} audioElementSource = null; }
+    const prevFileUrl = lastFileObjectURL;
+    if (audioElement) {
+        const el = audioElement;
+        let pauseOk = false, removeAttrOk = false, clearSrcOk = false, loadOk = false, detachOk = false;
+        try { el.pause(); pauseOk = true; } catch (e) {}
+        try { el.removeAttribute('src'); removeAttrOk = true; } catch (e) {}
+        try { el.src = ""; clearSrcOk = true; } catch (e) {}
+        try { el.load(); loadOk = true; } catch (e) {}
+        try { el.remove(); detachOk = true; } catch (e) {}
+
+        const stillReferencingUrl = (() => {
+            try {
+                const curSrc = el.getAttribute && el.getAttribute('src');
+                return !!(prevFileUrl && (el.src === prevFileUrl || curSrc === prevFileUrl));
+            } catch (e) {
+                return true;
+            }
+        })();
+
+        if (pauseOk && removeAttrOk && clearSrcOk && loadOk && detachOk && !stillReferencingUrl) {
+            audioElement = null;
+        } else if (prevFileUrl) {
+            vapRetainDetachingElement(prevFileUrl, el);
+            audioElement = null;
+        }
+    }
+    if (audioElementSource) {
+        try { audioElementSource.disconnect(); } catch (e) {}
+        audioElementSource = null;
+    }
+    if (prevFileUrl) {
+        vapRevokeObjectUrl(prevFileUrl);
+        lastFileObjectURL = null;
+    }
     if (nrHighpass) { try { nrHighpass.disconnect(); } catch(e){} nrHighpass = null; }
     if (nrLowpass) { try { nrLowpass.disconnect(); } catch(e){} nrLowpass = null; }
     if (nrDynamicsNode) { try { nrDynamicsNode.disconnect(); } catch(e){} nrDynamicsNode = null; }
     if (envCorrectionFilter) { try { envCorrectionFilter.disconnect(); } catch(e){} envCorrectionFilter = null; }
     if (audioCtx && audioCtx.state !== 'closed') { try { audioCtx.close(); } catch(e){} audioCtx = null; }
+    analyser = null; // Rev2.964 Fixed: A-2(3) 全参照箇所がnull安全であることを確認済み
 
     currentMode = "IDLE";
     activeSourceNode = null;
@@ -3692,18 +3990,26 @@ function masterReset() {
 
 async function toggleMicMode() {
     if (currentMode === "MIC") { masterReset(); return; }
-    masterReset();
+    // Rev2.964 Fixed: A-3 再入・競合ガード
+    const gen = vapBeginStart('MIC');
+    if (gen < 0) return;
+    let localStream = null;
     try {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') await ctx.resume();
+        if (!vapIsCurrent(gen)) { try { ctx.close(); } catch (e) {} return; }
+        audioCtx = ctx;
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = currentFFTSize;
         applyEffectiveAnalyserSmoothing();
 
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: { autoGainControl: false, echoCancellation: false, noiseSuppression: false }, video: false });
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: { autoGainControl: false, echoCancellation: false, noiseSuppression: false }, video: false });
+        if (!vapIsCurrent(gen)) { localStream.getTracks().forEach(t => t.stop()); return; }
+        micStream = localStream;
         activeSourceNode = audioCtx.createMediaStreamSource(micStream);
         needsDestination = false;
         setupAudioRouting();
+        try { micStream.getAudioTracks().forEach(tr => tr.addEventListener('ended', () => { if (currentMode === "MIC") invalidateSharedF0('input-disconnected', performance.now(), { dropHold: true }); })); } catch (e) {} // Rev2.954: 入力デバイス切断で古いF0を残さない
 
         currentMode = "MIC";
         btnStart.textContent = "STOP"; btnStart.style.backgroundColor = "#ef4444";
@@ -3712,18 +4018,25 @@ async function toggleMicMode() {
         updateBgmGainValue();
         if (!window._loopRunning) loop();
     } catch (err) {
+        if (!vapIsCurrent(gen)) { if (localStream) localStream.getTracks().forEach(t => t.stop()); return; }
         console.error("Mic access error:", err);
         alert("マイクへのアクセスが拒否されたか、利用できません。");
         masterReset();
+    } finally {
+        vapEndStart('MIC', gen);
     }
 }
 
 async function toggleTestMode() {
     if (currentMode === "TEST") { masterReset(); return; }
-    masterReset();
+    // Rev2.964 Fixed: A-3 再入・競合ガード
+    const gen = vapBeginStart('TEST');
+    if (gen < 0) return;
     try {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') await ctx.resume();
+        if (!vapIsCurrent(gen)) { try { ctx.close(); } catch (e) {} return; }
+        audioCtx = ctx;
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = currentFFTSize;
         applyEffectiveAnalyserSmoothing();
@@ -3761,8 +4074,11 @@ async function toggleTestMode() {
         updateBgmGainValue();
         if (!window._loopRunning) loop();
     } catch (err) {
+        if (!vapIsCurrent(gen)) return;
         console.error("Test sound error:", err);
         masterReset();
+    } finally {
+        vapEndStart('TEST', gen);
     }
 }
 
@@ -3771,15 +4087,22 @@ async function toggleRecordMode() {
         if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
         return;
     }
-    masterReset();
+    // Rev2.964 Fixed: A-3 再入・競合ガード
+    const gen = vapBeginStart('REC');
+    if (gen < 0) return;
+    let localStream = null;
     try {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') await ctx.resume();
+        if (!vapIsCurrent(gen)) { try { ctx.close(); } catch (e) {} return; }
+        audioCtx = ctx;
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = currentFFTSize;
         applyEffectiveAnalyserSmoothing();
 
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: { autoGainControl: false, echoCancellation: false, noiseSuppression: false }, video: false });
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: { autoGainControl: false, echoCancellation: false, noiseSuppression: false }, video: false });
+        if (!vapIsCurrent(gen)) { localStream.getTracks().forEach(t => t.stop()); return; }
+        micStream = localStream;
         activeSourceNode = audioCtx.createMediaStreamSource(micStream);
         needsDestination = false;
         setupAudioRouting();
@@ -3807,60 +4130,90 @@ async function toggleRecordMode() {
         recordingSession.activeStartedMs = performance.now();
         recordingSession.accumulatedActiveMs = 0;
         recordingSession.durationSec = null;
+        recordingSession.endF0 = null;
 
-        mediaRecorder = new MediaRecorder(micStream, selectedMimeType ? { mimeType: selectedMimeType } : {});
-        mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
-        mediaRecorder.onpause = () => {
+        // Rev2.964 Fixed: A-1 録音セッションをローカルオブジェクトに隔離し、モード切替時もチャンクとメタ情報を保持
+        const sess = { chunks: [], interrupted: false, done: false, mime: selectedMimeType, sampleRate: audioCtx.sampleRate, meta: null }; // Rev2.965 Fixed: B-2 完了フラグdone追加
+        const rec = new MediaRecorder(micStream, selectedMimeType ? { mimeType: selectedMimeType } : {});
+        rec._vapSess = sess;
+        mediaRecorder = rec;
+        rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) sess.chunks.push(e.data); };
+        rec.onpause = () => {
             if (recordingSession.activeStartedMs !== null) {
                 recordingSession.accumulatedActiveMs += Math.max(0, performance.now() - recordingSession.activeStartedMs);
                 recordingSession.activeStartedMs = null;
             }
             recordingSession.isPaused = true;
         };
-        mediaRecorder.onresume = () => {
+        rec.onresume = () => {
             if (recordingSession.isRecording) {
                 recordingSession.activeStartedMs = performance.now();
                 recordingSession.isPaused = false;
             }
         };
-        mediaRecorder.onstop = () => {
-            finalizeRecordingSession(new Date().toISOString());
-            const finalMime = (mediaRecorder && mediaRecorder.mimeType) || selectedMimeType || 'audio/webm';
-            latestRecordedBlob = new Blob(recordedChunks, { type: finalMime });
-            vapRevokeObjectUrl(latestRecordedBlobUrl); latestRecordedBlobUrl = null; // Rev2.94: 再生用URLはstartFileModeで1本だけ作成
-
+        rec.onstop = () => {
+            sess.done = true; // Rev2.965 Fixed: B-2 onstop発火済みマーク（startFileMode→masterResetでの誤中断防止）
+            if (!sess.interrupted) finalizeRecordingSession(new Date().toISOString());
+            const finalMime = (rec && rec.mimeType) || sess.mime || 'audio/webm';
+            const blob = new Blob(sess.chunks, { type: finalMime });
+            if (blob.size === 0) {
+                showStoreToast('録音データが空でした', true);
+                if (!sess.interrupted) masterReset();   // Rev2.965 Fixed: B-1 通常停止なら必ずIDLEへ戻す
+                return;
+            }
             const ext = (finalMime.includes('mp4') || finalMime.includes('aac')) ? 'm4a' : 'webm';
             const fileName = `VocalRec_${new Date().toISOString().slice(0,19).replace(/:/g,'-')}.${ext}`;
+            if (sess.interrupted) {
+                persistRecordedBlob(blob, fileName, finalMime, sess.meta, sess.sampleRate);
+                showStoreToast('録音を中断して保存しました（録音管理から確認できます）', false);
+                return;
+            }
+            latestRecordedBlob = blob;
+            vapSetSaveSource(latestRecordedBlob); // Rev2.964 Fixed: A-4
+            vapRevokeObjectUrl(latestRecordedBlobUrl); latestRecordedBlobUrl = null; // Rev2.94: 再生用URLはstartFileModeで1本だけ作成
+
             fileNameDisplay.textContent = fileName;
             btnFilePlay.disabled = false;
             seekSlider.disabled = false;
-            persistRecordedBlob(latestRecordedBlob, fileName, finalMime); // Rev2.92: IndexedDBへ永続保存（startFileModeより前にセッション情報を取得）
+            persistRecordedBlob(latestRecordedBlob, fileName, finalMime, sess.meta, sess.sampleRate); // Rev2.92: IndexedDBへ永続保存（startFileModeより前にセッション情報を取得）
             startFileMode(new File([latestRecordedBlob], fileName, { type: finalMime }));
         };
-        mediaRecorder.start(250);
+        rec.start(250);
     } catch (err) {
+        if (!vapIsCurrent(gen)) { if (localStream) localStream.getTracks().forEach(t => t.stop()); return; }
         console.error("Recording error:", err);
         alert("録音の開始に失敗しました。マイク権限をご確認ください。");
         masterReset();
+    } finally {
+        vapEndStart('REC', gen);
     }
 }
 
 async function startFileMode(file) {
-    masterReset();
+    // Rev2.964 Fixed: A-3 再入・競合ガード
+    const gen = vapBeginStart('FILE');
+    if (gen < 0) return;
+    let localEl = null, localUrl = null;
     try {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') await ctx.resume();
+        if (!vapIsCurrent(gen)) { try { ctx.close(); } catch (e) {} return; }
+        audioCtx = ctx;
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = currentFFTSize;
         applyEffectiveAnalyserSmoothing();
 
-        audioElement = document.createElement('audio');
-        audioElement.preload = 'auto'; audioElement.playsInline = true; audioElement.crossOrigin = "anonymous";
-        audioElement.loop = repeatToggle.checked;
+        localEl = document.createElement('audio');
+        localEl.preload = 'auto'; localEl.playsInline = true; localEl.crossOrigin = "anonymous";
+        localEl.loop = repeatToggle.checked;
 
-        vapRevokeObjectUrl(lastFileObjectURL); // Rev2.94: masterReset()で旧audioElementは破棄済み＝再生中URLは解放しない
-        lastFileObjectURL = vapCreateObjectUrl(file, 'main-file', { singleSlot: true });
-        audioElement.src = lastFileObjectURL;
+        vapRevokeObjectUrl(lastFileObjectURL); lastFileObjectURL = null; // masterReset()で旧audioElementは破棄済み。解放不能でも台帳に残る
+        lastFileBlobRef = file;
+        vapSetSaveSource(file); // Rev2.964 Fixed: A-4
+        localUrl = vapCreateObjectUrl(file, 'main-file', { singleSlot: true });
+        lastFileObjectURL = localUrl;
+        localEl.src = localUrl;
+        audioElement = localEl;
 
         fileNameDisplay.textContent = file.name;
         btnFilePlay.disabled = false;
@@ -3880,7 +4233,12 @@ async function startFileMode(file) {
             if (!repeatToggle.checked) btnFilePlay.textContent = "再生";
         });
 
-        await audioElement.play();
+        await localEl.play();
+        if (!vapIsCurrent(gen)) {
+            try { localEl.pause(); localEl.removeAttribute('src'); localEl.src = ''; localEl.load(); localEl.remove(); } catch (e) {}
+            if (localUrl) vapRevokeObjectUrl(localUrl);
+            return;
+        }
         btnFilePlay.textContent = "一時停止";
 
         currentMode = "FILE";
@@ -3889,10 +4247,17 @@ async function startFileMode(file) {
         updateBgmGainValue();
         if (!window._loopRunning) loop();
     } catch (err) {
+        if (!vapIsCurrent(gen)) {
+            if (localEl) { try { localEl.pause(); localEl.removeAttribute('src'); localEl.src = ''; localEl.load(); localEl.remove(); } catch (e) {} }
+            if (localUrl) vapRevokeObjectUrl(localUrl);
+            return;
+        }
         console.error("Audio file load failed:", err);
         alert("音声ファイルの読み込みに失敗しました。");
         masterReset();
-        vapRevokeObjectUrl(lastFileObjectURL); lastFileObjectURL = null; // Rev2.95: 失敗時にURLを残さない
+        vapRevokeObjectUrl(lastFileObjectURL); lastFileObjectURL = null; lastFileBlobRef = null; // Rev2.95: 失敗時にURLを残さない
+    } finally {
+        vapEndStart('FILE', gen);
     }
 }
 
@@ -3929,10 +4294,8 @@ seekSlider.addEventListener('change', (e) => {
 });
 
 btnFileSave.addEventListener('click', async () => {
-    let targetBlob = latestRecordedBlob;
-    if (!targetBlob && lastFileObjectURL) {
-        try { const res = await fetch(lastFileObjectURL); targetBlob = await res.blob(); } catch(e) {}
-    }
+    // Rev2.964 Fixed: A-4 直近に開いた/作成した音声を優先して保存
+    let targetBlob = await vapResolveSaveBlob();
     if (!targetBlob || targetBlob.size === 0) { alert("保存する音声データがありません。録音またはファイルを開いてください。"); return; }
     const mime = targetBlob.type || 'audio/webm';
     const extension = (mime.includes('mp4') || mime.includes('aac')) ? 'm4a' : 'webm';
@@ -3940,9 +4303,9 @@ btnFileSave.addEventListener('click', async () => {
     const downloadFile = new File([targetBlob], fileName, { type: mime });
 
     if (navigator.canShare && navigator.canShare({ files: [downloadFile] })) {
-        try { await navigator.share({ files: [downloadFile], title: '録音データ保存' }); return; } catch (err) { if (err.name === 'AbortError') return; }
+        try { await navigator.share({ files: [downloadFile] }); return; } catch (err) { if (err.name === 'AbortError') return; }
     }
-    const url = vapCreateObjectUrl(targetBlob, 'rec-save-dl');
+    const url = vapCreateObjectUrl(targetBlob, 'rec-save-dl', { holdMs: VAP_DL_HOLD_MS });
     const a = document.createElement('a'); a.style.display = 'none'; a.href = url; a.download = fileName;
     document.body.appendChild(a); a.click();
     setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); vapRevokeObjectUrl(url); }, 300);
@@ -3956,7 +4319,8 @@ function startIdleStatusMonitor() {
     function idleLoop() {
         if (currentMode !== "IDLE" || isBgmPlaying || isTaikoPlaying) {
             updateStatusSubWindow();
-            if (currentMode !== "IDLE") { window._loopRunning = false; return; }
+            // Rev2.964 Fixed: A-2 BGM先行再生中に解析モードへ移行した際、確実にメインループへ引き継ぐ
+            if (currentMode !== "IDLE") { window._loopRunning = false; loop(); return; }
         }
         if (!isBgmPlaying && !isTaikoPlaying && currentMode === "IDLE") {
             updateStatusSubWindow(); window._loopRunning = false; return;
@@ -3980,56 +4344,151 @@ function vapEnsureLoopBuffers(n, fftSize) {
 }
 /* Rev2.94 Added: Object URL を安全に解放（失敗しても継続） */
 /* Rev2.95 Changed: Object URL台帳。生成時に所有者を登録し、台帳にあるURLだけを1回だけ解放（二重解放・未管理URLの解放を防止）。
-   Rev2.952 Changed: 所有者タグ単位のライフサイクル管理・同所有者の旧URL自動整理・全再生系(メイン/BGM/録音管理)の使用中保護を一本化 */
-const vapUrlRegistry = new Map(); // url -> { owner, createdAt }
-const vapOwnerUrlMap = new Map(); // owner -> url (単一スロット所有者用)
+   Rev2.952 Changed: 所有者タグ単位のライフサイクル管理・同所有者の旧URL自動整理・全再生系(メイン/BGM/録音管理)の使用中保護を一本化
+   Rev2.954 Changed: ・解放に失敗/保留したURLは台帳(vapUrlRegistry)と所有者マップ(vapOwnerUrlMap)の両方に残し、使用終了後に自動再試行する
+                     ・vapOwnerUrlMap は owner -> Set<url>（同一所有者の旧URL・保留URLを含む全URLを追跡）。台帳と常に一致させる
+                     ・使用中判定は「再生中」ではなく「要素がそのURLを保持している間」（一時停止中でも解放しない）
+                     ・保存/ダウンロード用URLは holdMs の間は解放しない（iOS Safariで保存完了前にURLが無効化されるのを防止）
+                     ・pagehide は 解放済み / 保留 / 失敗 を区別して集計 */
+// <VAP-URL-MODULE:BEGIN>
+const VAP_DL_HOLD_MS = 30000;       // ダウンロード/保存用URLの最低保持時間（解放はこの時間経過後の再試行で行う）
+const VAP_URL_RETRY_MS = 1500;      // 保留URLの再試行間隔
+const vapUrlRegistry = new Map(); // url -> { owner, createdAt, singleSlot, retired, pending, failed, holdUntil, tries, lastTryAt }
+const vapOwnerUrlMap = new Map(); // owner -> Set<url>
 const vapActivePlaybackRefs = new Set(); // () => activeUrl | null
+const vapDetachingAudioElements = new Map(); // url -> Set<HTMLMediaElement>
+let vapUrlSweepTimer = null;
+function vapRetainDetachingElement(u, el) {
+    if (!u || !el) return;
+    let set = vapDetachingAudioElements.get(u);
+    if (!set) { set = new Set(); vapDetachingAudioElements.set(u, set); }
+    set.add(el);
+}
+function vapPruneDetachingElements(u) {
+    const set = vapDetachingAudioElements.get(u);
+    if (!set) return false;
+    for (const el of Array.from(set)) {
+        let stillUses = true;
+        try {
+            try { el.pause(); } catch (e) {}
+            try { el.removeAttribute('src'); } catch (e) {}
+            try { el.src = ""; } catch (e) {}
+            try { el.load(); } catch (e) {}
+            try { el.remove(); } catch (e) {}
+            const attrSrc = el.getAttribute && el.getAttribute('src');
+            stillUses = (el.src === u || attrSrc === u);
+        } catch (e) {
+            stillUses = true;
+        }
+        if (!stillUses) set.delete(el);
+    }
+    if (set.size === 0) {
+        vapDetachingAudioElements.delete(u);
+        return false;
+    }
+    return true;
+}
 function vapRegisterActiveUrlProvider(fn) { if (typeof fn === 'function') vapActivePlaybackRefs.add(fn); }
 function vapIsObjectUrlInUse(u) {
     if (!u) return false;
-    try { if (audioElement && audioElement.src === u && !audioElement.paused && !audioElement.ended) return true; } catch (e) {}
-    try { if (typeof bgmElement !== 'undefined' && bgmElement && bgmElement.src === u && !bgmElement.paused && !bgmElement.ended) return true; } catch (e) {}
+    const holds = (el) => {
+        try {
+            if (!el) return false;
+            const attrSrc = el.getAttribute && el.getAttribute('src');
+            return el.src === u || attrSrc === u;
+        } catch (e) { return true; }
+    };
+    if (holds(audioElement)) return true; // 破棄(src解除・null化)されていないメイン再生要素が保持中
+    if (vapPruneDetachingElements(u)) return true; // 解放途中のメディア要素がまだ参照を保持中
+    try { if (typeof bgmElement !== 'undefined' && holds(bgmElement)) return true; } catch (e) {}
     for (const fn of vapActivePlaybackRefs) {
         try { if (fn() === u) return true; } catch (e) {}
     }
     return false;
 }
+function vapOwnerAdd(owner, u) { let set = vapOwnerUrlMap.get(owner); if (!set) { set = new Set(); vapOwnerUrlMap.set(owner, set); } set.add(u); }
+function vapOwnerRemove(owner, u) { const set = vapOwnerUrlMap.get(owner); if (!set) return; set.delete(u); if (set.size === 0) vapOwnerUrlMap.delete(owner); }
+function vapScheduleUrlSweep(ms) { if (vapUrlSweepTimer) return; vapUrlSweepTimer = setTimeout(vapSweepPendingUrls, ms || VAP_URL_RETRY_MS); }
+/* 解放保留中のURLを再試行（使用が終わっていれば解放、まだなら台帳に残して次回へ） */
+function vapSweepPendingUrls() {
+    vapUrlSweepTimer = null;
+    Array.from(vapUrlRegistry.entries()).forEach(([u, meta]) => { if (meta && meta.pending) vapRevokeObjectUrl(u); }); // 失敗時は内部で再スケジュールされる
+}
 function vapCreateObjectUrl(blob, owner, opts) {
     const tag = owner || '?';
     const singleSlot = !!(opts && opts.singleSlot);
-    if (singleSlot && vapOwnerUrlMap.has(tag)) {
+    const holdMs = (opts && opts.holdMs) > 0 ? opts.holdMs : 0;
+    if (singleSlot) { // 同一所有者の旧URLを解放。失敗/保留しても台帳・所有者マップからは消さず、後で再試行する
         const prev = vapOwnerUrlMap.get(tag);
-        if (prev) vapRevokeObjectUrl(prev);
-        vapOwnerUrlMap.delete(tag);
+        if (prev) Array.from(prev).forEach(pu => { vapRevokeObjectUrl(pu); });
     }
     const u = URL.createObjectURL(blob);
-    vapUrlRegistry.set(u, { owner: tag, createdAt: Date.now() });
-    if (singleSlot) vapOwnerUrlMap.set(tag, u);
+    vapUrlRegistry.set(u, { owner: tag, createdAt: Date.now(), singleSlot, retired: false, pending: false, failed: false, holdUntil: holdMs ? Date.now() + holdMs : 0, tries: 0, lastTryAt: 0 });
+    vapOwnerAdd(tag, u);
     return u;
 }
+/* 戻り値: true=今回解放した / false=未管理・解放済み、または使用中/保護中/失敗のため保留した */
 function vapRevokeObjectUrl(u) {
-    if (!u || !vapUrlRegistry.has(u)) return false;
-    if (vapIsObjectUrlInUse(u)) return false;
+    if (!u) return false;
     const meta = vapUrlRegistry.get(u);
+    if (!meta) return false; // 台帳外（解放済みを含む）は何もしない＝二重解放・未管理URLの解放を防止
+    meta.tries++; meta.lastTryAt = Date.now();
+    if ((meta.holdUntil && Date.now() < meta.holdUntil) || vapIsObjectUrlInUse(u)) {
+        meta.retired = true; meta.pending = true; // 使用中: 台帳と所有者情報を保持したまま、使用終了後に再試行
+        vapScheduleUrlSweep();
+        return false;
+    }
+    try { URL.revokeObjectURL(u); } catch (e) {
+        meta.retired = true; meta.pending = true; meta.failed = true; // 解放失敗: 追跡対象から外さない
+        vapScheduleUrlSweep();
+        return false;
+    }
     vapUrlRegistry.delete(u);
-    if (meta && vapOwnerUrlMap.get(meta.owner) === u) vapOwnerUrlMap.delete(meta.owner);
-    try { URL.revokeObjectURL(u); } catch (e) {}
+    vapOwnerRemove(meta.owner, u);
     return true;
 }
 function vapRevokeObjectUrlsByOwner(owner) {
     if (!owner) return 0;
+    const set = vapOwnerUrlMap.get(owner);
+    if (!set) return 0;
     let count = 0;
-    Array.from(vapUrlRegistry.entries()).forEach(([u, meta]) => {
-        if (meta && meta.owner === owner && vapRevokeObjectUrl(u)) count++;
-    });
+    Array.from(set).forEach(u => { if (vapRevokeObjectUrl(u)) count++; });
     return count;
 }
+/* ページ離脱時: 安全に解放できるものだけを解放し、使用中/保護中は保留として残す（ページ終了時にブラウザが解放する）。
+   通常の再生・保存・ダウンロード処理には影響しない。 */
 function vapRevokeAllObjectUrls() {
-    vapUrlRegistry.forEach((meta, u) => { try { URL.revokeObjectURL(u); } catch (e) {} });
-    vapUrlRegistry.clear();
-    vapOwnerUrlMap.clear();
+    const rep = { revoked: 0, deferred: 0, failed: 0 };
+    Array.from(vapUrlRegistry.keys()).forEach(u => {
+        const meta = vapUrlRegistry.get(u);
+        if (!meta) return;
+        if (vapRevokeObjectUrl(u)) rep.revoked++;
+        else if (meta.failed) rep.failed++;
+        else rep.deferred++;
+    });
+    window.__vapUrlLastReport = rep;
+    return rep;
 }
-window.addEventListener('pagehide', (ev) => { if (!ev.persisted) { vapRevokeAllObjectUrls(); lastFileObjectURL = null; latestRecordedBlobUrl = null; bgmFileObjectUrl = null; } });
+/* 台帳と所有者マップの整合性検査（検証・デバッグ用） */
+function vapCheckUrlConsistency() {
+    const problems = [];
+    vapUrlRegistry.forEach((meta, u) => { const set = vapOwnerUrlMap.get(meta.owner); if (!set || !set.has(u)) problems.push('registry-not-in-owner:' + meta.owner); });
+    vapOwnerUrlMap.forEach((set, owner) => {
+        if (set.size === 0) problems.push('empty-owner-set:' + owner);
+        set.forEach(u => { const m = vapUrlRegistry.get(u); if (!m) problems.push('owner-url-not-in-registry:' + owner); else if (m.owner !== owner) problems.push('owner-mismatch:' + owner); });
+    });
+    return { ok: problems.length === 0, problems, registry: vapUrlRegistry.size, owners: vapOwnerUrlMap.size };
+}
+window.vapCheckUrlConsistency = vapCheckUrlConsistency;
+window.vapGetUrlStats = function () { let pending = 0, failed = 0; vapUrlRegistry.forEach(m => { if (m.pending) pending++; if (m.failed) failed++; }); return { registry: vapUrlRegistry.size, pending, failed, owners: vapOwnerUrlMap.size }; };
+// <VAP-URL-MODULE:END>
+window.addEventListener('pagehide', (ev) => {
+    if (ev.persisted) return; // bfcacheに入る場合は解放しない（復帰後に再生・保存が必要）
+    vapRevokeAllObjectUrls();
+    if (lastFileObjectURL && !vapUrlRegistry.has(lastFileObjectURL)) lastFileObjectURL = null;
+    if (latestRecordedBlobUrl && !vapUrlRegistry.has(latestRecordedBlobUrl)) latestRecordedBlobUrl = null;
+    if (bgmFileObjectUrl && !vapUrlRegistry.has(bgmFileObjectUrl)) bgmFileObjectUrl = null;
+});
 
 function loop(timestamp) {
     if (currentMode === "IDLE" && !isBgmPlaying && !isTaikoPlaying) {
@@ -4049,6 +4508,7 @@ function loop(timestamp) {
     lastLoopTimestamp = now;
 
     if (isFrozen) return;
+    refreshSharedF0Freshness(now); // Rev2.954: 鮮度は毎フレーム更新（Engine Aの間引き=スロットリングに依存しない）
 
     const bufferLength = analyser.frequencyBinCount;
     vapEnsureLoopBuffers(bufferLength, analyser.fftSize);
@@ -4208,22 +4668,27 @@ function loop(timestamp) {
         window.__vapRunSharedF0(es);
     }
     const vapF0 = vapGetSharedF0(now);
-    let vapF0Src = 'shared';
-    f0HzValGlobal = vapF0.f0;
-    if (typeof window.__updateKhoomeiFeatureBridge !== 'function') { f0HzValGlobal = displayF0Hz > 0 ? displayF0Hz : 0; vapF0Src = 'legacy'; }
+    /* Rev2.954 Changed: 旧変数 f0HzValGlobal / f0ConfirmedGlobal は共通F0状態(sharedF0State)の参照ポリシーから vapSyncLegacyF0Globals が一括で設定する。
+       f0HzValGlobal=Card1・スペクトルF0基準(CONFIRMED、または「(保持)」タグ付きのHELD) / f0ConfirmedGlobal=倍音マーカー・ソノグラム・HNR(CONFIRMEDのみ)。STALE/INVALIDは常に0 */
+    const isLegacyBridgeMissing = typeof window.__updateKhoomeiFeatureBridge !== 'function';
+    const vapF0Src = vapSyncLegacyF0Globals(now, isLegacyBridgeMissing, displayF0Hz);
+    const vapLegacyFallbackHz = displayF0Hz > 0 ? displayF0Hz : 0;
+    const f0Card1Hz = isLegacyBridgeMissing ? vapLegacyFallbackHz : getSharedF0ForConsumer('card1', now).hz;
+    const f0SpectrumMarkerHz = isLegacyBridgeMissing ? vapLegacyFallbackHz : getSharedF0ForConsumer('spectrumMarker', now).hz;
+    const f0HarmonicMarkerHz = isLegacyBridgeMissing ? vapLegacyFallbackHz : getSharedF0ForConsumer('harmonicMarker', now).hz;
+    const f0SonogramHz = isLegacyBridgeMissing ? vapLegacyFallbackHz : getSharedF0ForConsumer('sonogram', now).hz;
+    const f0HnrHz = isLegacyBridgeMissing ? vapLegacyFallbackHz : getSharedF0ForConsumer('hnr', now).hz;
     vapF0MarkTag = vapF0Src === 'legacy' ? '(従来)' : (vapF0.held ? '(保持)' : (vapF0.status === 'low' ? '(低信頼)' : ''));
     maxHzGlobal = displayMaxHz;
-    // Rev2.951: 保持(HELD)値および未確定候補(cand)は「確定F0」ではない。確定値(HIGH/LOW)のみを後段計算に使用する
-    const f0ConfirmedGlobal = (vapF0Src === 'shared' && (vapF0.held || (vapF0.status !== 'high' && vapF0.status !== 'low'))) ? 0 : f0HzValGlobal;
 
     if (f0ConfirmedGlobal > 0) {
         pitchHistoryBuffer.push({ time: now, f0: f0ConfirmedGlobal });
         while (pitchHistoryBuffer.length > 0 && (now - pitchHistoryBuffer[0].time) > 1000) pitchHistoryBuffer.shift();
     }
 
-    if (f0ConfirmedGlobal >= VAP_F0_CONFIG.minHz) {
+    if (f0HnrHz >= VAP_F0_CONFIG.minHz) {
         for (let n = 1; n <= 12; n++) {
-            const targetHz = f0ConfirmedGlobal * n;
+            const targetHz = f0HnrHz * n;
             const binIdx = Math.round(targetHz / binHz);
             if (binIdx >= 0 && binIdx < bufferLength && processedDataArray[binIdx] > threshold) {
                 const hDb = processedDataArray[binIdx];
@@ -4245,7 +4710,7 @@ function loop(timestamp) {
     const currentOverallHnr = Math.round(displayHnrScore);
 
     if (selectedMainMode === 'harmonicClarity') {
-        if (currentOverallHnr >= 85 && f0ConfirmedGlobal > 0) spectrumCard.classList.add('hnr-pass-flash');
+        if (currentOverallHnr >= 85 && f0HnrHz > 0) spectrumCard.classList.add('hnr-pass-flash');
         else spectrumCard.classList.remove('hnr-pass-flash');
     } else {
         spectrumCard.classList.remove('hnr-pass-flash');
@@ -4256,20 +4721,20 @@ function loop(timestamp) {
         const hz2 = (v) => `${Math.round(v)}<span style="font-size:0.75rem">Hz</span>`;
         const dash = (u) => `--<span style="font-size:0.75rem">${u}</span>`;
         let sdb = -120;
-        if (f0HzValGlobal > 0) {
-            const bi = Math.round(f0HzValGlobal / binHz);
+        if (f0Card1Hz > 0) {
+            const bi = Math.round(f0Card1Hz / binHz);
             for (let k = bi - 1; k <= bi + 1; k++) if (k >= 0 && k < bufferLength && processedDataArray[k] > sdb) sdb = processedDataArray[k];
             vapUnifiedF0Db = vapUnifiedF0Db <= -110 ? sdb : (vapUnifiedF0Db + (sdb - vapUnifiedF0Db) * numAlpha);
         } else vapUnifiedF0Db = -120;
-        if (f0HzValGlobal > 0) {
+        if (f0Card1Hz > 0) {
             let tag, tip;
             if (vapF0Src === 'legacy') { tag = '△従来'; tip = '従来のスペクトルピークによる参考値（共通F0エンジンが無効のため）'; }
             else if (vapF0.held) { tag = '⏸HELD'; tip = 'HELD: 直前の確定値を保持中（現在の検出値ではありません）'; }
             else if (vapF0.status === 'low') { tag = '○' + vapF0.confidence; tip = 'LOW CONFIDENCE: 信頼度が低い検出（' + vapF0.source + '）'; }
             else { tag = '◎' + vapF0.confidence; tip = 'HIGH CONFIDENCE（' + vapF0.source + '）'; }
-            f0Hz.innerHTML = (vapF0Src === 'legacy' ? '~' : '') + hz2(f0HzValGlobal);
+            f0Hz.innerHTML = (vapF0Src === 'legacy' ? '~' : '') + hz2(f0Card1Hz);
             f0Db.innerHTML = `${Math.round(vapUnifiedF0Db)}<span style="font-size:0.75rem">dB</span>`;
-            noteName.textContent = hzToNote(f0HzValGlobal) + ' ' + tag; noteName.title = 'F0: ' + tip;
+            noteName.textContent = hzToNote(f0Card1Hz) + ' ' + tag; noteName.title = 'F0: ' + tip;
         } else if (vapF0.fresh && vapF0.status === 'octave' && vapF0.cand > 0) {
             f0Hz.innerHTML = '~' + hz2(vapF0.cand);
             f0Db.innerHTML = dash('dB');
@@ -4278,7 +4743,7 @@ function loop(timestamp) {
             f0Hz.innerHTML = dash('Hz'); f0Db.innerHTML = dash('dB');
             if (vapF0.fresh && vapF0.status === 'ambiguous') { noteName.textContent = '不確定'; noteName.title = 'AMBIGUOUS: YINとFFT倍音の推定が一致せず確定できません' + (vapF0.cand > 0 ? '（代替候補' + Math.round(vapF0.cand) + 'Hzはスペクトルピーク由来の参考値）' : ''); }
             else if (vapF0.fresh && vapF0.status === 'range') { noteName.textContent = '範囲外'; noteName.title = 'RANGE LIMIT: 周期性はあるが検出範囲(' + VAP_F0_CONFIG.minHz + '〜' + VAP_F0_CONFIG.maxHz + 'Hz)の限界のため確定できません'; }
-            else { noteName.textContent = '--'; noteName.title = vapF0.fresh ? 'UNVOICED: 無声音または周期性が不足しているためF0を表示しません' : ''; }
+            else { noteName.textContent = '--'; noteName.title = vapF0.fresh ? 'UNVOICED: 無声音または周期性が不足しているためF0を表示しません' : (vapF0.stale ? 'STALE: 最後の有効検出から時間が経過した古い値のため、現在のF0として表示しません' : ''); }
         }
     }
 
@@ -4332,7 +4797,7 @@ function loop(timestamp) {
     segTwang.style.width = `${srTwang}%`; segTwang.textContent = srTwang > 5 ? `${srTwang}%` : '';
     segOther.style.width = `${srOther}%`; segOther.textContent = srOther > 5 ? `${srOther}%` : '';
 
-    if (f0HzValGlobal > 0 && vapUnifiedF0Db > threshold && maxDb > threshold) {
+    if (f0ConfirmedGlobal > 0 && vapUnifiedF0Db > threshold && maxDb > threshold) { // Rev2.954: 保持値(HELD)は現在値として差分計算に使わない
         const rawDelta = displayMaxDb - vapUnifiedF0Db;
         displayDeltaDb = displayDeltaDb + (rawDelta - displayDeltaDb) * numAlpha;
         const delta = Math.round(displayDeltaDb);
@@ -4394,32 +4859,32 @@ function loop(timestamp) {
     }
 
     if (selectedMainMode === 'fft') {
-        if (fftSubMode === 'log') drawSpectrumLog(displayDataArray, bufferLength, binHz, threshold, f0HzValGlobal, displayMaxHz);
-        else drawSpectrumLinear(displayDataArray, bufferLength, binHz, threshold, f0HzValGlobal, displayMaxHz);
+        if (fftSubMode === 'log') drawSpectrumLog(displayDataArray, bufferLength, binHz, threshold, f0SpectrumMarkerHz, displayMaxHz);
+        else drawSpectrumLinear(displayDataArray, bufferLength, binHz, threshold, f0SpectrumMarkerHz, displayMaxHz);
     } else if (selectedMainMode === 'comb') {
-        if (combSubMode === 'hz') drawHarmonicCombHz(displayDataArray, bufferLength, binHz, threshold, f0HzValGlobal, displayMaxHz);
-        else drawHarmonicAxis(displayDataArray, bufferLength, binHz, threshold, f0HzValGlobal, displayMaxHz);
+        if (combSubMode === 'hz') drawHarmonicCombHz(displayDataArray, bufferLength, binHz, threshold, f0HarmonicMarkerHz, displayMaxHz);
+        else drawHarmonicAxis(displayDataArray, bufferLength, binHz, threshold, f0HarmonicMarkerHz, displayMaxHz);
     } else if (selectedMainMode === 'sonogram') {
-        if (sonoAxisMode === 'tracer') drawTracerSonogram(displayDataArray, bufferLength, binHz, f0ConfirmedGlobal, threshold, dt);
-        else drawSonogram(displayDataArray, bufferLength, binHz, f0ConfirmedGlobal, maxHzGlobal, dt);
+        if (sonoAxisMode === 'tracer') drawTracerSonogram(displayDataArray, bufferLength, binHz, f0SonogramHz, threshold, dt);
+        else drawSonogram(displayDataArray, bufferLength, binHz, f0SonogramHz, maxHzGlobal, dt);
     } else if (selectedMainMode === 'formant') drawFormantMap(displayDataArray, bufferLength, binHz, threshold);
     else if (selectedMainMode === 'tiltRichness') drawTiltRichnessMap(displayDataArray, bufferLength, binHz, threshold);
     else if (selectedMainMode === 'modulation') drawModulationMap();
     else if (selectedMainMode === 'spreadConc') drawSpreadConcentrationMap(displayDataArray, bufferLength, binHz, threshold);
-    else if (selectedMainMode === 'harmonicClarity') drawHarmonicClarityAnalyzer(displayDataArray, bufferLength, binHz, f0ConfirmedGlobal, threshold, currentOverallHnr);
+    else if (selectedMainMode === 'harmonicClarity') drawHarmonicClarityAnalyzer(displayDataArray, bufferLength, binHz, f0HnrHz, threshold, currentOverallHnr);
     else if (selectedMainMode === 'energyGravity') drawEnergyGravityMonitor(displayDataArray, bufferLength, binHz, threshold, {weightF0, weightLowP, weightHighP, weightTwang, weightOther});
 }
 
 function drawDbAxisGrid(graphHeight, topMargin) {
     const dbLevels = [0, -40, -80, -120];
-    ctx.font = '7px sans-serif';
+    ctx.font = '8.5px sans-serif';
     ctx.textAlign = 'left';
     dbLevels.forEach(db => {
         const h = (Math.max(0, db + 120) / 100) * graphHeight;
         const y = topMargin + graphHeight - h;
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
         ctx.setLineDash([2, 2]);
-        ctx.beginPath(); ctx.moveTo(25, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(25, y); ctx.lineTo(specLogicalW, y); ctx.stroke();
         ctx.setLineDash([]);
         ctx.fillStyle = '#94a3b8';
         ctx.fillText(`${db}dB`, 2, y + 3);
@@ -4427,28 +4892,28 @@ function drawDbAxisGrid(graphHeight, topMargin) {
 }
 
 function drawSpectrumLog(dataArray, bufferLength, binHz, threshold, f0HzVal, maxHz) {
-    if (!canvas.width || !canvas.height) return;
+    if (!specLogicalW || !specLogicalH) return;
     ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, specLogicalW, specLogicalH);
 
     const minHz = 100, maxHzRange = maxDisplayHz;
     const logMin = Math.log10(minHz), logMax = Math.log10(maxHzRange);
     const topMargin = 22, labelAreaHeight = 12;
-    const graphHeight = canvas.height - topMargin - labelAreaHeight;
+    const graphHeight = specLogicalH - topMargin - labelAreaHeight;
 
     drawDbAxisGrid(graphHeight, topMargin);
 
     const markers = [100, 300, 600, 1500, 2500, 6000, maxHzRange];
-    ctx.font = '7px sans-serif';
+    ctx.font = '8.5px sans-serif';
     markers.forEach(hz => {
         if (hz > maxHzRange) return;
-        const x = 30 + (((Math.log10(hz) - logMin) / (logMax - logMin)) * (canvas.width - 30));
+        const x = 30 + (((Math.log10(hz) - logMin) / (logMax - logMin)) * (specLogicalW - 30));
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
         ctx.setLineDash([2, 3]);
         ctx.beginPath(); ctx.moveTo(x, topMargin); ctx.lineTo(x, topMargin + graphHeight); ctx.stroke();
         ctx.setLineDash([]);
         ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center';
-        ctx.fillText(hz >= 1000 ? (hz/1000)+'k' : hz, x, canvas.height - 1);
+        ctx.fillText(hz >= 1000 ? (hz/1000)+'k' : hz, x, specLogicalH - 1);
     });
 
     let prevX = 30;
@@ -4458,54 +4923,54 @@ function drawSpectrumLog(dataArray, bufferLength, binHz, threshold, f0HzVal, max
         const db = dataArray[i];
         const h = (Math.max(0, db + 120) / 100) * graphHeight;
         const y = topMargin + graphHeight - h;
-        const x = 30 + (((Math.log10(hz) - logMin) / (logMax - logMin)) * (canvas.width - 30));
+        const x = 30 + (((Math.log10(hz) - logMin) / (logMax - logMin)) * (specLogicalW - 30));
         ctx.fillStyle = getBandColor(hz);
         ctx.fillRect(prevX, y, Math.max(1, x - prevX + 0.5), h);
         prevX = x;
     }
 
     if (f0HzVal >= 100 && f0HzVal <= maxHzRange) {
-        const f0X = 30 + (((Math.log10(f0HzVal) - logMin) / (logMax - logMin)) * (canvas.width - 30));
+        const f0X = 30 + (((Math.log10(f0HzVal) - logMin) / (logMax - logMin)) * (specLogicalW - 30));
         ctx.strokeStyle = COLOR_F0; ctx.lineWidth = 1.5; ctx.setLineDash([2, 2]);
         ctx.beginPath(); ctx.moveTo(f0X, topMargin); ctx.lineTo(f0X, topMargin + graphHeight); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = COLOR_F0; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = COLOR_F0; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
         ctx.beginPath(); ctx.moveTo(f0X, 17); ctx.lineTo(f0X - 4, 11); ctx.lineTo(f0X + 4, 11); ctx.closePath(); ctx.fill();
         ctx.fillText("▼F0" + vapF0MarkTag, f0X, 9);
     }
     if (maxHz >= 100 && maxHz <= maxHzRange) {
-        const maxX = 30 + (((Math.log10(maxHz) - logMin) / (logMax - logMin)) * (canvas.width - 30));
+        const maxX = 30 + (((Math.log10(maxHz) - logMin) / (logMax - logMin)) * (specLogicalW - 30));
         ctx.strokeStyle = '#eab308'; ctx.lineWidth = 1.5; ctx.setLineDash([2, 2]);
         ctx.beginPath(); ctx.moveTo(maxX, topMargin); ctx.lineTo(maxX, topMargin + graphHeight); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = '#eab308'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#eab308'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
         ctx.beginPath(); ctx.moveTo(maxX, 17); ctx.lineTo(maxX - 4, 11); ctx.lineTo(maxX + 4, 11); ctx.closePath(); ctx.fill();
         ctx.fillText("▼Peak", maxX, 9);
     }
 }
 
 function drawSpectrumLinear(dataArray, bufferLength, binHz, threshold, f0HzVal, maxHz) {
-    if (!canvas.width || !canvas.height) return;
+    if (!specLogicalW || !specLogicalH) return;
     ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, specLogicalW, specLogicalH);
 
     const maxHzRange = maxDisplayHz;
     const topMargin = 22, labelAreaHeight = 12;
-    const graphHeight = canvas.height - topMargin - labelAreaHeight;
+    const graphHeight = specLogicalH - topMargin - labelAreaHeight;
 
     drawDbAxisGrid(graphHeight, topMargin);
 
     const markers = [2000, 4000, 6000, maxHzRange];
-    ctx.font = '7px sans-serif';
+    ctx.font = '8.5px sans-serif';
     markers.forEach(hz => {
         if (hz > maxHzRange) return;
-        const x = 30 + ((hz / maxHzRange) * (canvas.width - 30));
+        const x = 30 + ((hz / maxHzRange) * (specLogicalW - 30));
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
         ctx.setLineDash([2, 3]);
         ctx.beginPath(); ctx.moveTo(x, topMargin); ctx.lineTo(x, topMargin + graphHeight); ctx.stroke();
         ctx.setLineDash([]);
         ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center';
-        ctx.fillText(hz >= 1000 ? (hz/1000)+'k' : hz, x, canvas.height - 1);
+        ctx.fillText(hz >= 1000 ? (hz/1000)+'k' : hz, x, specLogicalH - 1);
     });
 
     let prevX = 30;
@@ -4515,27 +4980,27 @@ function drawSpectrumLinear(dataArray, bufferLength, binHz, threshold, f0HzVal, 
         const db = dataArray[i];
         const h = (Math.max(0, db + 120) / 100) * graphHeight;
         const y = topMargin + graphHeight - h;
-        const x = 30 + ((hz / maxHzRange) * (canvas.width - 30));
+        const x = 30 + ((hz / maxHzRange) * (specLogicalW - 30));
         ctx.fillStyle = getBandColor(hz);
         ctx.fillRect(prevX, y, Math.max(1, x - prevX + 0.5), h);
         prevX = x;
     }
 
     if (f0HzVal >= 100 && f0HzVal <= maxHzRange) {
-        const f0X = 30 + ((f0HzVal / maxHzRange) * (canvas.width - 30));
+        const f0X = 30 + ((f0HzVal / maxHzRange) * (specLogicalW - 30));
         ctx.strokeStyle = COLOR_F0; ctx.lineWidth = 1.5; ctx.setLineDash([2, 2]);
         ctx.beginPath(); ctx.moveTo(f0X, topMargin); ctx.lineTo(f0X, topMargin + graphHeight); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = COLOR_F0; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = COLOR_F0; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
         ctx.beginPath(); ctx.moveTo(f0X, 17); ctx.lineTo(f0X - 4, 11); ctx.lineTo(f0X + 4, 11); ctx.closePath(); ctx.fill();
         ctx.fillText("▼F0" + vapF0MarkTag, f0X, 9);
     }
     if (maxHz > 0 && maxHz <= maxHzRange) {
-        const maxX = 30 + ((maxHz / maxHzRange) * (canvas.width - 30));
+        const maxX = 30 + ((maxHz / maxHzRange) * (specLogicalW - 30));
         ctx.strokeStyle = '#eab308'; ctx.lineWidth = 1.5; ctx.setLineDash([2, 2]);
         ctx.beginPath(); ctx.moveTo(maxX, topMargin); ctx.lineTo(maxX, topMargin + graphHeight); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = '#eab308'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#eab308'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
         ctx.beginPath(); ctx.moveTo(maxX, 17); ctx.lineTo(maxX - 4, 11); ctx.lineTo(maxX + 4, 11); ctx.closePath(); ctx.fill();
         ctx.fillText("▼Peak", maxX, 9);
     }
@@ -4547,12 +5012,12 @@ function drawHarmonicCombHz(dataArray, bufferLength, binHz, threshold, f0HzVal, 
         const minHz = 100, maxHzRange = maxDisplayHz;
         const logMin = Math.log10(minHz), logMax = Math.log10(maxHzRange);
         const topMargin = 22;
-        const graphHeight = canvas.height - topMargin - 12;
+        const graphHeight = specLogicalH - topMargin - 12;
 
         for (let n = 1; n <= 30; n++) {
             const harmonicHz = f0HzVal * n;
             if (harmonicHz > maxHzRange) break;
-            const x = 30 + (((Math.log10(harmonicHz) - logMin) / (logMax - logMin)) * (canvas.width - 30));
+            const x = 30 + (((Math.log10(harmonicHz) - logMin) / (logMax - logMin)) * (specLogicalW - 30));
             const isF0 = (n === 1);
             const isMaxHarmonic = Math.abs(harmonicHz - maxHz) < (f0HzVal * 0.4);
 
@@ -4573,18 +5038,18 @@ function drawHarmonicCombHz(dataArray, bufferLength, binHz, threshold, f0HzVal, 
 }
 
 function drawHarmonicAxis(dataArray, bufferLength, binHz, threshold, f0HzVal, maxHz) {
-    if (!canvas.width || !canvas.height) return;
+    if (!specLogicalW || !specLogicalH) return;
     ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, specLogicalW, specLogicalH);
 
     const topMargin = 22, labelAreaHeight = 12;
-    const graphHeight = canvas.height - topMargin - labelAreaHeight;
+    const graphHeight = specLogicalH - topMargin - labelAreaHeight;
     drawDbAxisGrid(graphHeight, topMargin);
 
     const maxHarmonics = 24;
     const effectiveF0 = (f0HzVal >= VAP_F0_CONFIG.minHz && f0HzVal <= 600) ? f0HzVal : 150;
     const hasF0 = f0HzVal >= VAP_F0_CONFIG.minHz && f0HzVal <= 600; // Rev2.94: 共通F0が無い時は仮軸(150Hz)であり、F0マーカーは描かない
-    const availableWidth = canvas.width - 30;
+    const availableWidth = specLogicalW - 30;
     const colWidth = availableWidth / maxHarmonics;
 
     let f0PixelX = 0, peakPixelX = 0, hasPeakFound = false;
@@ -4613,9 +5078,9 @@ function drawHarmonicAxis(dataArray, bufferLength, binHz, threshold, f0HzVal, ma
         if (isMaxHarmonic && !hasPeakFound) { peakPixelX = centerX; hasPeakFound = true; }
 
         ctx.fillStyle = isF0 ? COLOR_F0 : (isMaxHarmonic ? '#eab308' : '#94a3b8');
-        ctx.font = (isF0 || isMaxHarmonic) ? 'bold 8px sans-serif' : '7px sans-serif';
+        ctx.font = (isF0 || isMaxHarmonic) ? 'bold 9px sans-serif' : '8.5px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`${n}n`, centerX, canvas.height - 1);
+        ctx.fillText(`${n}n`, centerX, specLogicalH - 1);
 
         if (isF0 || isMaxHarmonic) {
             ctx.fillStyle = '#ef4444';
@@ -4625,16 +5090,16 @@ function drawHarmonicAxis(dataArray, bufferLength, binHz, threshold, f0HzVal, ma
     }
 
     if (!hasF0) {
-        ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'left';
         ctx.fillText('F0未確定: 仮軸150Hz', 32, 9);
     }
     if (hasF0) {
-        ctx.fillStyle = COLOR_F0; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = COLOR_F0; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
         ctx.beginPath(); ctx.moveTo(f0PixelX, 17); ctx.lineTo(f0PixelX - 4, 11); ctx.lineTo(f0PixelX + 4, 11); ctx.closePath(); ctx.fill();
         ctx.fillText("▼F0" + vapF0MarkTag, f0PixelX, 9);
     }
     if (hasPeakFound) {
-        ctx.fillStyle = '#eab308'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#eab308'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center';
         ctx.beginPath(); ctx.moveTo(peakPixelX, 17); ctx.lineTo(peakPixelX - 4, 11); ctx.lineTo(peakPixelX + 4, 11); ctx.closePath(); ctx.fill();
         ctx.fillText("▼Peak", peakPixelX, 9);
     }
@@ -4661,7 +5126,7 @@ function getSonogramY(hz, sHeight, f0Val) {
 }
 
 function drawSonogram(dataArray, bufferLength, binHz, f0HzVal, maxHzVal, dt) {
-    if (!canvas.width || !canvas.height) return;
+    if (!specLogicalW || !specLogicalH) return;
 
     const sWidth = sonogramCanvas.width, sHeight = sonogramCanvas.height;
     const frameDt = dt || (1.0 / 60.0);
@@ -4737,48 +5202,49 @@ function drawSonogram(dataArray, bufferLength, binHz, f0HzVal, maxHzVal, dt) {
         }
     }
 
+    const topMargin = 10;
     const labelAreaHeight = 14;
-    const graphHeight = canvas.height - labelAreaHeight;
+    const graphHeight = specLogicalH - topMargin - labelAreaHeight;
     const leftMargin = 38, rightMargin = 38;
-    const graphWidth = canvas.width - leftMargin - rightMargin;
+    const graphWidth = specLogicalW - leftMargin - rightMargin;
 
-    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(sonogramCanvas, 0, 0, sWidth, sHeight, leftMargin, 0, graphWidth, graphHeight);
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, specLogicalW, specLogicalH);
+    ctx.drawImage(sonogramCanvas, 0, 0, sWidth, sHeight, leftMargin, topMargin, graphWidth, graphHeight);
     ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, leftMargin, graphHeight);
-    ctx.fillRect(canvas.width - rightMargin, 0, rightMargin, graphHeight);
+    ctx.fillRect(0, topMargin, leftMargin, graphHeight);
+    ctx.fillRect(specLogicalW - rightMargin, topMargin, rightMargin, graphHeight);
 
-    ctx.font = '7px sans-serif'; ctx.fillStyle = 'rgba(240, 244, 248, 0.9)';
+    ctx.font = '8.5px sans-serif'; ctx.fillStyle = 'rgba(240, 244, 248, 0.9)';
     if (sonoAxisMode === 'harmonic') {
         [1, 5, 10, 15, 20, 24].forEach(n => {
-            const y = graphHeight - (n * (graphHeight / 24));
+            const y = topMargin + graphHeight - (n * (graphHeight / 24));
             ctx.textAlign = 'right'; ctx.fillText(`${n}n`, leftMargin - 4, y + 2.5);
-            ctx.textAlign = 'left'; ctx.fillText(`${n}n`, canvas.width - rightMargin + 4, y + 2.5);
+            ctx.textAlign = 'left'; ctx.fillText(`${n}n`, specLogicalW - rightMargin + 4, y + 2.5);
             ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-            ctx.beginPath(); ctx.moveTo(leftMargin, y); ctx.lineTo(canvas.width - rightMargin, y); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(leftMargin, y); ctx.lineTo(specLogicalW - rightMargin, y); ctx.stroke();
         });
     } else {
         const markers = [500, 2000, 4000, 6000, maxDisplayHz];
         markers.forEach(hz => {
             if (hz > maxDisplayHz) return;
             let normY = (sonoAxisMode === 'linear') ? (hz / maxDisplayHz) : ((Math.log10(Math.max(100, hz)) - Math.log10(100)) / (Math.log10(maxDisplayHz) - Math.log10(100)));
-            const y = graphHeight - (normY * graphHeight);
+            const y = topMargin + graphHeight - (normY * graphHeight);
             const labelText = hz >= 1000 ? `${(hz/1000).toFixed(1)} kHz` : `${hz} Hz`;
             ctx.textAlign = 'right'; ctx.fillText(labelText, leftMargin - 4, y + 2.5);
-            ctx.textAlign = 'left'; ctx.fillText(labelText, canvas.width - rightMargin + 4, y + 2.5);
+            ctx.textAlign = 'left'; ctx.fillText(labelText, specLogicalW - rightMargin + 4, y + 2.5);
             ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-            ctx.beginPath(); ctx.moveTo(leftMargin, y); ctx.lineTo(canvas.width - rightMargin, y); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(leftMargin, y); ctx.lineTo(specLogicalW - rightMargin, y); ctx.stroke();
         });
     }
 
     ctx.fillStyle = 'rgba(11, 15, 25, 0.95)';
-    ctx.fillRect(0, graphHeight, canvas.width, labelAreaHeight);
-    ctx.fillStyle = '#94a3b8'; ctx.font = '7px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(`ソノグラム [縦軸: ${sonoAxisMode.toUpperCase()} | ${Math.round(sonoTimeWindowSec)}秒幅]`, canvas.width / 2, canvas.height - 1);
+    ctx.fillRect(0, topMargin + graphHeight, specLogicalW, labelAreaHeight);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`ソノグラム [縦軸: ${sonoAxisMode.toUpperCase()} | ${Math.round(sonoTimeWindowSec)}秒幅]`, specLogicalW / 2, specLogicalH - 1);
 }
 
 function drawTracerSonogram(dataArray, bufferLength, binHz, f0HzVal, threshold, dt) {
-    if (!canvas.width || !canvas.height) return;
+    if (!specLogicalW || !specLogicalH) return;
     const sWidth = sonogramCanvas.width, sHeight = sonogramCanvas.height;
     const frameDt = dt || (1.0 / 60.0);
     const shiftPx = Math.max(1, (sWidth / sonoTimeWindowSec) * frameDt);
@@ -4805,39 +5271,40 @@ function drawTracerSonogram(dataArray, bufferLength, binHz, f0HzVal, threshold, 
         }
     }
 
+    const topMargin = 10;
     const labelAreaHeight = 14;
-    const graphHeight = canvas.height - labelAreaHeight;
+    const graphHeight = specLogicalH - topMargin - labelAreaHeight;
     const leftMargin = 38, rightMargin = 38;
-    const graphWidth = canvas.width - leftMargin - rightMargin;
+    const graphWidth = specLogicalW - leftMargin - rightMargin;
 
-    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(sonogramCanvas, 0, 0, sWidth, sHeight, leftMargin, 0, graphWidth, graphHeight);
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, specLogicalW, specLogicalH);
+    ctx.drawImage(sonogramCanvas, 0, 0, sWidth, sHeight, leftMargin, topMargin, graphWidth, graphHeight);
     ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, leftMargin, graphHeight);
-    ctx.fillRect(canvas.width - rightMargin, 0, rightMargin, graphHeight);
+    ctx.fillRect(0, topMargin, leftMargin, graphHeight);
+    ctx.fillRect(specLogicalW - rightMargin, topMargin, rightMargin, graphHeight);
 
-    ctx.font = '7px sans-serif'; ctx.fillStyle = 'rgba(240, 244, 248, 0.9)';
+    ctx.font = '8.5px sans-serif'; ctx.fillStyle = 'rgba(240, 244, 248, 0.9)';
     [4, 8, 12, 16].forEach(n => {
-        const y = graphHeight - (((n - 4) / 12) * graphHeight);
+        const y = topMargin + graphHeight - (((n - 4) / 12) * graphHeight);
         ctx.textAlign = 'right'; ctx.fillText(`${n}n`, leftMargin - 4, y + 2.5);
-        ctx.textAlign = 'left'; ctx.fillText(`${n}n`, canvas.width - rightMargin + 4, y + 2.5);
+        ctx.textAlign = 'left'; ctx.fillText(`${n}n`, specLogicalW - rightMargin + 4, y + 2.5);
         ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-        ctx.beginPath(); ctx.moveTo(leftMargin, y); ctx.lineTo(canvas.width - rightMargin, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(leftMargin, y); ctx.lineTo(specLogicalW - rightMargin, y); ctx.stroke();
     });
 
     ctx.fillStyle = 'rgba(11, 15, 25, 0.95)';
-    ctx.fillRect(0, graphHeight, canvas.width, labelAreaHeight);
-    ctx.fillStyle = '#a855f7'; ctx.font = '7px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(`ソノグラム [トレーサーモード: 高次倍音分離 | ${Math.round(sonoTimeWindowSec)}秒幅]`, canvas.width / 2, canvas.height - 1);
+    ctx.fillRect(0, topMargin + graphHeight, specLogicalW, labelAreaHeight);
+    ctx.fillStyle = '#a855f7'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`ソノグラム [トレーサーモード: 高次倍音分離 | ${Math.round(sonoTimeWindowSec)}秒幅]`, specLogicalW / 2, specLogicalH - 1);
 }
 
 function drawFormantMap(dataArray, bufferLength, binHz, threshold) {
-    if (!canvas.width || !canvas.height) return;
-    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (!specLogicalW || !specLogicalH) return;
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, specLogicalW, specLogicalH);
 
     const labelAreaHeight = 14, leftMargin = 62, rightMargin = 20, topMargin = 14, bottomMargin = 38;
-    const graphWidth = canvas.width - leftMargin - rightMargin;
-    const graphHeight = canvas.height - topMargin - bottomMargin;
+    const graphWidth = specLogicalW - leftMargin - rightMargin;
+    const graphHeight = specLogicalH - topMargin - bottomMargin;
 
     const f1Min = 200, f1Max = 900, f2Min = 600, f2Max = 2600;
     const vowelZones = [
@@ -4860,22 +5327,35 @@ function drawFormantMap(dataArray, bufferLength, binHz, threshold) {
     [300, 450, 600, 750].forEach(f1 => {
         const x = leftMargin + ((f1 - f1Min) / (f1Max - f1Min)) * graphWidth;
         ctx.beginPath(); ctx.moveTo(x, topMargin); ctx.lineTo(x, topMargin + graphHeight); ctx.stroke();
-        ctx.fillStyle = '#94a3b8'; ctx.font = '7px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#94a3b8'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(`${f1}Hz`, x, topMargin + graphHeight + 11);
     });
     [1000, 1500, 2000].forEach(f2 => {
         const y = topMargin + graphHeight - ((f2 - f2Min) / (f2Max - f2Min)) * graphHeight;
         ctx.beginPath(); ctx.moveTo(leftMargin, y); ctx.lineTo(leftMargin + graphWidth, y); ctx.stroke();
-        ctx.fillStyle = '#94a3b8'; ctx.font = '7px sans-serif'; ctx.textAlign = 'right';
+        ctx.fillStyle = '#94a3b8'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'right';
         ctx.fillText(`${f2}Hz`, leftMargin - 4, y + 3);
     });
 
-    ctx.font = 'bold 7px sans-serif'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left'; ctx.fillText("↑舌が前", 3, topMargin + 8);
-    ctx.fillStyle = '#e2e8f0'; ctx.fillText("F2 [Hz]", 3, topMargin + graphHeight / 2 + 2);
-    ctx.fillStyle = '#38bdf8'; ctx.fillText("↓舌が後", 3, topMargin + graphHeight - 2);
+    // 軸名のみ90度反時計回り
+    ctx.save();
+    ctx.translate(10, topMargin + graphHeight / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.font = 'bold 9.5px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText("F2 [Hz]", 0, 0);
+    ctx.restore();
+
+    // 上下の方向ガイドは横書き（正立）で描画
+    ctx.font = 'bold 8.5px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText("↑舌が前", 4, topMargin + 12);
+    ctx.fillText("↓舌が後", 4, topMargin + graphHeight - 4);
 
     const xGuideY = topMargin + graphHeight + 21;
-    ctx.font = 'bold 7px sans-serif'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left'; ctx.fillText("顎低い(口小さい)←", leftMargin, xGuideY);
+    ctx.font = 'bold 10.5px sans-serif'; ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'left'; ctx.fillText("顎低い(口小さい)←", leftMargin, xGuideY);
     ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.fillText("F1 [Hz]", leftMargin + graphWidth / 2, xGuideY);
     ctx.fillStyle = '#38bdf8'; ctx.textAlign = 'right'; ctx.fillText("→顎高い(口大きい)", leftMargin + graphWidth, xGuideY);
 
@@ -4904,22 +5384,22 @@ function drawFormantMap(dataArray, bufferLength, binHz, threshold) {
         ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.arc(plotX, plotY, 6.5, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.arc(plotX, plotY, 4, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#ffffff'; ctx.stroke();
-        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'left';
         ctx.fillText(` [F1:${Math.round(smoothedF1)}Hz, F2:${Math.round(smoothedF2)}Hz]`, plotX + 9, plotY + 3);
     } else if (formantHistory.length > 0) formantHistory.shift();
 
-    ctx.fillStyle = 'rgba(11, 15, 25, 0.95)'; ctx.fillRect(0, canvas.height - labelAreaHeight, canvas.width, labelAreaHeight);
-    ctx.fillStyle = '#a855f7'; ctx.font = '7px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(`4-1. フォルマント [横軸: F1 [Hz] | 縦軸: F2 [Hz] | ${globalPrePostMode}基準]`, canvas.width / 2, canvas.height - 1);
+    ctx.fillStyle = 'rgba(11, 15, 25, 0.95)'; ctx.fillRect(0, specLogicalH - labelAreaHeight, specLogicalW, labelAreaHeight);
+    ctx.fillStyle = '#a855f7'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`4-1. フォルマント [横軸: F1 [Hz] | 縦軸: F2 [Hz] | ${globalPrePostMode}基準]`, specLogicalW / 2, specLogicalH - 1);
 }
 
 function drawTiltRichnessMap(dataArray, bufferLength, binHz, threshold) {
-    if (!canvas.width || !canvas.height) return;
-    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (!specLogicalW || !specLogicalH) return;
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, specLogicalW, specLogicalH);
 
     const labelAreaHeight = 14, leftMargin = 66, rightMargin = 20, topMargin = 14, bottomMargin = 38;
-    const graphWidth = canvas.width - leftMargin - rightMargin;
-    const graphHeight = canvas.height - topMargin - bottomMargin;
+    const graphWidth = specLogicalW - leftMargin - rightMargin;
+    const graphHeight = specLogicalH - topMargin - bottomMargin;
     const xMin = -35, xMax = 5, yMin = 0, yMax = 40;
 
     ctx.fillStyle = 'rgba(234, 179, 8, 0.15)';
@@ -4927,27 +5407,40 @@ function drawTiltRichnessMap(dataArray, bufferLength, binHz, threshold) {
     const goldY = topMargin + graphHeight - ((15 - yMin) / (yMax - yMin)) * graphHeight;
     ctx.fillRect(goldX, topMargin, leftMargin + graphWidth - goldX, goldY - topMargin);
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'right';
     ctx.fillText("★ 民謡・音頭の理想の抜けゾーン (芯＋高域キレ)", leftMargin + graphWidth - 6, topMargin + 12);
 
     ctx.strokeStyle = 'rgba(234, 179, 8, 0.25)'; ctx.lineWidth = 1;
     [-25, -15, -5].forEach(tilt => {
         const x = leftMargin + ((tilt - xMin) / (xMax - xMin)) * graphWidth;
         ctx.beginPath(); ctx.moveTo(x, topMargin); ctx.lineTo(x, topMargin + graphHeight); ctx.stroke();
-        ctx.fillStyle = '#94a3b8'; ctx.font = '7px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${tilt}dB`, x, topMargin + graphHeight + 11);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${tilt}dB`, x, topMargin + graphHeight + 11);
     });
     [10, 20, 30].forEach(rich => {
         const y = topMargin + graphHeight - ((rich - yMin) / (yMax - yMin)) * graphHeight;
         ctx.beginPath(); ctx.moveTo(leftMargin, y); ctx.lineTo(leftMargin + graphWidth, y); ctx.stroke();
-        ctx.fillStyle = '#94a3b8'; ctx.font = '7px sans-serif'; ctx.textAlign = 'right'; ctx.fillText(`${rich}%`, leftMargin - 4, y + 3);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'right'; ctx.fillText(`${rich}%`, leftMargin - 4, y + 3);
     });
 
-    ctx.font = 'bold 6.5px sans-serif'; ctx.fillStyle = '#eab308'; ctx.textAlign = 'left'; ctx.fillText("↑キレがある声", 2, topMargin + 8);
-    ctx.fillStyle = '#e2e8f0'; ctx.fillText("高次倍音比率[%]", 2, topMargin + graphHeight / 2 + 2);
-    ctx.fillStyle = '#eab308'; ctx.fillText("↓まろやかな声", 2, topMargin + graphHeight - 2);
+    // 軸名のみ90度反時計回り
+    ctx.save();
+    ctx.translate(10, topMargin + graphHeight / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.font = 'bold 8.5px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText("高次倍音比率[%]", 0, 0);
+    ctx.restore();
+
+    // 上下の方向ガイドは横書き（正立）で描画
+    ctx.font = 'bold 8px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#eab308';
+    ctx.fillText("↑キレがある", 4, topMargin + 12);
+    ctx.fillText("↓まろやか", 4, topMargin + graphHeight - 4);
 
     const xGuideY = topMargin + graphHeight + 21;
-    ctx.font = 'bold 7px sans-serif'; ctx.fillStyle = '#eab308'; ctx.textAlign = 'left'; ctx.fillText("こもった声←", leftMargin, xGuideY);
+    ctx.font = 'bold 10.5px sans-serif'; ctx.fillStyle = '#eab308'; ctx.textAlign = 'left'; ctx.fillText("こもった声←", leftMargin, xGuideY);
     ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.fillText("高域dB － 低域dB [dB]", leftMargin + graphWidth / 2, xGuideY);
     ctx.fillStyle = '#eab308'; ctx.textAlign = 'right'; ctx.fillText("→明るい声", leftMargin + graphWidth, xGuideY);
 
@@ -4984,21 +5477,21 @@ function drawTiltRichnessMap(dataArray, bufferLength, binHz, threshold) {
     ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.arc(plotX, plotY, 7, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#eab308'; ctx.beginPath(); ctx.arc(plotX, plotY, 4.5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#ffffff'; ctx.stroke();
-    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'left';
     ctx.fillText(` [傾斜:${Math.round(smoothedTilt)}dB, 高次比:${Math.round(smoothedRichness)}%]`, plotX + 9, plotY + 3);
 
-    ctx.fillStyle = 'rgba(11, 15, 25, 0.95)'; ctx.fillRect(0, canvas.height - labelAreaHeight, canvas.width, labelAreaHeight);
-    ctx.fillStyle = '#eab308'; ctx.font = '7px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(`4-2. 倍音・抜け [横軸: 高域dB－低域dB [dB] | 縦軸: 高次倍音比率[%] | ${globalPrePostMode}基準]`, canvas.width / 2, canvas.height - 1);
+    ctx.fillStyle = 'rgba(11, 15, 25, 0.95)'; ctx.fillRect(0, specLogicalH - labelAreaHeight, specLogicalW, labelAreaHeight);
+    ctx.fillStyle = '#eab308'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`4-2. 倍音・抜け [横軸: 高域dB－低域dB [dB] | 縦軸: 高次倍音比率[%] | ${globalPrePostMode}基準]`, specLogicalW / 2, specLogicalH - 1);
 }
 
 function drawModulationMap() {
-    if (!canvas.width || !canvas.height) return;
-    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (!specLogicalW || !specLogicalH) return;
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, specLogicalW, specLogicalH);
 
     const labelAreaHeight = 14, leftMargin = 62, rightMargin = 20, topMargin = 14, bottomMargin = 38;
-    const graphWidth = canvas.width - leftMargin - rightMargin;
-    const graphHeight = canvas.height - topMargin - bottomMargin;
+    const graphWidth = specLogicalW - leftMargin - rightMargin;
+    const graphHeight = specLogicalH - topMargin - bottomMargin;
     const xMin = 0, xMax = 10, yMin = 0, yMax = 12;
 
     ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
@@ -5012,7 +5505,7 @@ function drawModulationMap() {
     let sY1 = topMargin + graphHeight - ((2.0 - yMin) / (yMax - yMin)) * graphHeight;
     ctx.fillRect(leftMargin, sY1, graphWidth, topMargin + graphHeight - sY1);
 
-    ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(125, 211, 252, 0.85)';
+    ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(125, 211, 252, 0.85)';
     ctx.fillText("★こぶし・ビブラート適正ゾーン", (gX1 + gX2) / 2, gY1 + 12);
     ctx.fillStyle = 'rgba(110, 231, 183, 0.85)';
     ctx.fillText("■ ストレート音域", leftMargin + graphWidth * 0.5, sY1 + (topMargin + graphHeight - sY1) * 0.65);
@@ -5021,16 +5514,21 @@ function drawModulationMap() {
     [2, 4, 6, 8].forEach(rate => {
         const x = leftMargin + ((rate - xMin) / (xMax - xMin)) * graphWidth;
         ctx.beginPath(); ctx.moveTo(x, topMargin); ctx.lineTo(x, topMargin + graphHeight); ctx.stroke();
-        ctx.fillStyle = '#94a3b8'; ctx.font = '7px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${rate}Hz`, x, topMargin + graphHeight + 11);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${rate}Hz`, x, topMargin + graphHeight + 11);
     });
     [3, 6, 9].forEach(depth => {
         const y = topMargin + graphHeight - ((depth - yMin) / (yMax - yMin)) * graphHeight;
         ctx.beginPath(); ctx.moveTo(leftMargin, y); ctx.lineTo(leftMargin + graphWidth, y); ctx.stroke();
-        ctx.fillStyle = '#94a3b8'; ctx.font = '7px sans-serif'; ctx.textAlign = 'right'; ctx.fillText(`${depth}dB`, leftMargin - 4, y + 3);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'right'; ctx.fillText(`${depth}dB`, leftMargin - 4, y + 3);
     });
 
-    ctx.font = 'bold 7px sans-serif'; ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'left'; ctx.fillText("うなり [dB]", 3, topMargin + graphHeight / 2 + 2);
-    ctx.font = 'bold 7px sans-serif'; ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.fillText("ゆらぎ [Hz]", leftMargin + graphWidth / 2, topMargin + graphHeight + 21);
+    ctx.save();
+    ctx.translate(11, topMargin + graphHeight / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.font = 'bold 10.5px sans-serif'; ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center';
+    ctx.fillText("うなり [dB]", 0, 0);
+    ctx.restore();
+    ctx.font = 'bold 10.5px sans-serif'; ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.fillText("ゆらぎ [Hz]", leftMargin + graphWidth / 2, topMargin + graphHeight + 21);
 
     let measuredRate = 0.0, measuredDepth = 0.0;
     if (pitchHistoryBuffer.length >= 10) {
@@ -5062,21 +5560,21 @@ function drawModulationMap() {
     ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.arc(plotX, plotY, 7, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(plotX, plotY, 4.5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#ffffff'; ctx.stroke();
-    ctx.fillStyle = '#eab308'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillStyle = '#eab308'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'left';
     ctx.fillText(` [実測ゆらぎ:${measuredRate.toFixed(1)}Hz, うなり:${measuredDepth.toFixed(1)}dB]`, plotX + 9, plotY + 3);
 
-    ctx.fillStyle = 'rgba(11, 15, 25, 0.95)'; ctx.fillRect(0, canvas.height - labelAreaHeight, canvas.width, labelAreaHeight);
-    ctx.fillStyle = '#38bdf8'; ctx.font = '7px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(`4-3. 揺らぎ・うねり [横軸: ゆらぎ [Hz] | 縦軸: うなり [dB] | 本物のこぶし・ビブラート解析]`, canvas.width / 2, canvas.height - 1);
+    ctx.fillStyle = 'rgba(11, 15, 25, 0.95)'; ctx.fillRect(0, specLogicalH - labelAreaHeight, specLogicalW, labelAreaHeight);
+    ctx.fillStyle = '#38bdf8'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`4-3. 揺らぎ・うねり [横軸: ゆらぎ [Hz] | 縦軸: うなり [dB] | 本物のこぶし・ビブラート解析]`, specLogicalW / 2, specLogicalH - 1);
 }
 
 function drawSpreadConcentrationMap(dataArray, bufferLength, binHz, threshold) {
-    if (!canvas.width || !canvas.height) return;
-    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (!specLogicalW || !specLogicalH) return;
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, specLogicalW, specLogicalH);
 
     const labelAreaHeight = 14, leftMargin = 66, rightMargin = 20, topMargin = 14, bottomMargin = 38;
-    const graphWidth = canvas.width - leftMargin - rightMargin;
-    const graphHeight = canvas.height - topMargin - bottomMargin;
+    const graphWidth = specLogicalW - leftMargin - rightMargin;
+    const graphHeight = specLogicalH - topMargin - bottomMargin;
     const xMin = 0, xMax = 1.0, yMin = 0, yMax = 1.0;
 
     ctx.fillStyle = 'rgba(10, 185, 129, 0.14)';
@@ -5093,27 +5591,32 @@ function drawSpreadConcentrationMap(dataArray, bufferLength, binHz, threshold) {
     [0.2, 0.4, 0.6, 0.8].forEach(sp => {
         const x = leftMargin + ((sp - xMin) / (xMax - xMin)) * graphWidth;
         ctx.beginPath(); ctx.moveTo(x, topMargin); ctx.lineTo(x, topMargin + graphHeight); ctx.stroke();
-        ctx.fillStyle = '#94a3b8'; ctx.font = '7px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${sp.toFixed(1)}`, x, topMargin + graphHeight + 11);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${sp.toFixed(1)}`, x, topMargin + graphHeight + 11);
     });
     [0.25, 0.5, 0.75].forEach(cn => {
         const y = topMargin + graphHeight - ((cn - yMin) / (yMax - yMin)) * graphHeight;
         ctx.beginPath(); ctx.moveTo(leftMargin, y); ctx.lineTo(leftMargin + graphWidth, y); ctx.stroke();
-        ctx.fillStyle = '#94a3b8'; ctx.font = '7px sans-serif'; ctx.textAlign = 'right'; ctx.fillText(`${cn.toFixed(2)}`, leftMargin - 4, y + 3);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'right'; ctx.fillText(`${cn.toFixed(2)}`, leftMargin - 4, y + 3);
     });
 
-    ctx.font = 'bold 7.5px sans-serif'; ctx.fillStyle = 'rgba(110, 231, 183, 0.9)'; ctx.textAlign = 'left';
+    ctx.font = 'bold 10.5px sans-serif'; ctx.fillStyle = 'rgba(110, 231, 183, 0.9)'; ctx.textAlign = 'left';
     ctx.fillText("★ レーザー直進・芯強調ゾーン", lX1 + 4, lY1 + 10);
     ctx.fillStyle = 'rgba(125, 211, 252, 0.9)'; ctx.textAlign = 'right';
     ctx.fillText("■ 空間拡散・響ゾーン", dX2 - 4, topMargin + 10);
 
-    ctx.font = '6.5px sans-serif';
+    ctx.font = '9px sans-serif';
     ctx.fillStyle = 'rgba(167, 243, 208, 0.72)'; ctx.textAlign = 'left'; ctx.fillText("③ 音頭チャント・鋭いトワング(遠達)", lX1 + 4, lY1 + 21);
     ctx.fillStyle = 'rgba(186, 230, 253, 0.72)'; ctx.textAlign = 'center'; ctx.fillText("② クラシック・オペラ発声(豊母音/Phar)", leftMargin + graphWidth * 0.65, topMargin + graphHeight * 0.52);
     ctx.fillStyle = 'rgba(253, 186, 116, 0.72)'; ctx.textAlign = 'left'; ctx.fillText("④ 喉絞り雑音・潰れた声(力み)", leftMargin + 4, topMargin + graphHeight - 6);
     ctx.fillStyle = 'rgba(203, 213, 225, 0.72)'; ctx.textAlign = 'right'; ctx.fillText("① ウィスパーボイス(息もれ/ささやき)", dX2 - 4, topMargin + graphHeight - 6);
 
-    ctx.font = 'bold 6.5px sans-serif'; ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'left'; ctx.fillText("エネルギー集中度", 2, topMargin + graphHeight / 2 + 2);
-    ctx.font = 'bold 7px sans-serif'; ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.fillText("帯域分散度", leftMargin + graphWidth / 2, topMargin + graphHeight + 21);
+    ctx.save();
+    ctx.translate(11, topMargin + graphHeight / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.font = 'bold 9.5px sans-serif'; ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center';
+    ctx.fillText("エネルギー集中度", 0, 0);
+    ctx.restore();
+    ctx.font = 'bold 10.5px sans-serif'; ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center'; ctx.fillText("帯域分散度", leftMargin + graphWidth / 2, topMargin + graphHeight + 21);
 
     let totalP = 0, peakP = 0, centroid = 0;
     for (let i = 0; i < bufferLength; i++) {
@@ -5148,38 +5651,38 @@ function drawSpreadConcentrationMap(dataArray, bufferLength, binHz, threshold) {
     ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.arc(plotX, plotY, 7, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(plotX, plotY, 4.5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#ffffff'; ctx.stroke();
-    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'left';
     ctx.fillText(` [分散:${spreadVal.toFixed(2)}, 集中:${concentrationVal.toFixed(2)}]`, plotX + 9, plotY + 3);
 
-    ctx.fillStyle = 'rgba(11, 15, 25, 0.95)'; ctx.fillRect(0, canvas.height - labelAreaHeight, canvas.width, labelAreaHeight);
-    ctx.fillStyle = '#10b981'; ctx.font = '7px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(`4-4. 音色の拡散・収束 [横軸: 帯域分散度 | 縦軸: エネルギー集中度 | 空間拡散 vs レーザー直進]`, canvas.width / 2, canvas.height - 1);
+    ctx.fillStyle = 'rgba(11, 15, 25, 0.95)'; ctx.fillRect(0, specLogicalH - labelAreaHeight, specLogicalW, labelAreaHeight);
+    ctx.fillStyle = '#10b981'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`4-4. 音色の拡散・収束 [横軸: 帯域分散度 | 縦軸: エネルギー集中度 | 空間拡散 vs レーザー直進]`, specLogicalW / 2, specLogicalH - 1);
 }
 
 function drawHarmonicClarityAnalyzer(dataArray, bufferLength, binHz, f0Val, threshold, currentOverallHnr) {
-    if (!canvas.width || !canvas.height) return;
-    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (!specLogicalW || !specLogicalH) return;
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, specLogicalW, specLogicalH);
 
     const topMargin = 42, labelAreaHeight = 16;
-    const graphHeight = canvas.height - topMargin - labelAreaHeight;
+    const graphHeight = specLogicalH - topMargin - labelAreaHeight;
 
-    ctx.font = 'bold 9.5px sans-serif'; ctx.fillStyle = '#10b981'; ctx.textAlign = 'left';
+    ctx.font = 'bold 10.5px sans-serif'; ctx.fillStyle = '#10b981'; ctx.textAlign = 'left';
     ctx.fillText(`【5. 倍音純度・クリアネス (独自指標) [暫定基準: 85%以上]】`, 10, 12);
 
     const scoreColor = currentOverallHnr >= 85 ? '#10b981' : (currentOverallHnr >= 70 ? '#eab308' : '#38bdf8');
-    const boxX = 10, boxY = 17, boxW = 94, boxH = 21;
+    const boxX = 10, boxY = 17, boxW = 114, boxH = 21;
 
     ctx.fillStyle = 'rgba(21, 28, 44, 0.95)'; ctx.strokeStyle = scoreColor; ctx.lineWidth = 1.5;
     ctx.fillRect(boxX, boxY, boxW, boxH); ctx.strokeRect(boxX, boxY, boxW, boxH);
 
-    ctx.font = 'bold 7.5px sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'left'; ctx.fillText("総合スコア", boxX + 5, boxY + 13);
-    ctx.font = '900 14px sans-serif'; ctx.fillStyle = scoreColor; ctx.textAlign = 'right'; ctx.fillText(`${currentOverallHnr}%`, boxX + boxW - 5, boxY + 15);
+    ctx.font = 'bold 10.5px sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'left'; ctx.fillText("総合スコア", boxX + 6, boxY + 14);
+    ctx.font = '900 14px sans-serif'; ctx.fillStyle = scoreColor; ctx.textAlign = 'right'; ctx.fillText(`${currentOverallHnr}%`, boxX + boxW - 6, boxY + 15);
 
-    ctx.font = 'bold 8.5px sans-serif'; ctx.fillStyle = currentOverallHnr >= 85 ? '#34d399' : '#cbd5e1'; ctx.textAlign = 'left';
+    ctx.font = 'bold 10.5px sans-serif'; ctx.fillStyle = currentOverallHnr >= 85 ? '#34d399' : '#cbd5e1'; ctx.textAlign = 'left';
     ctx.fillText(currentOverallHnr >= 85 ? "★ 合格 (PASS 85%以上)" : "目標域: 70〜84% (要改善<70%)", boxX + boxW + 8, boxY + 14);
 
     const effectiveF0 = (f0Val >= VAP_F0_CONFIG.minHz && f0Val <= 600) ? f0Val : 150;
-    const maxHarmonics = 16, colWidth = (canvas.width - 50) / maxHarmonics;
+    const maxHarmonics = 16, colWidth = (specLogicalW - 50) / maxHarmonics;
 
     for (let n = 1; n <= maxHarmonics; n++) {
         const targetHz = effectiveF0 * n;
@@ -5208,26 +5711,26 @@ function drawHarmonicClarityAnalyzer(dataArray, bufferLength, binHz, f0Val, thre
         ctx.fillStyle = n === 1 ? COLOR_F0 : (hnrLocal >= 85 ? '#10b981' : '#f43f5e');
         ctx.fillRect(x + 3, y, colWidth - 6, h);
 
-        ctx.fillStyle = '#ffffff'; ctx.font = '7px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(`${Math.round(hnrLocal)}%`, x + colWidth / 2, y - 4);
-        ctx.fillText(`${n}n`, x + colWidth / 2, canvas.height - labelAreaHeight - 4);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 8.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(n === 1 ? `${Math.round(hnrLocal)}%` : `${Math.round(hnrLocal)}`, x + colWidth / 2, y - 4);
+        ctx.fillText(`${n}n`, x + colWidth / 2, specLogicalH - labelAreaHeight - 4);
     }
 
-    ctx.fillStyle = 'rgba(11, 15, 25, 0.95)'; ctx.fillRect(0, canvas.height - labelAreaHeight, canvas.width, labelAreaHeight);
-    ctx.fillStyle = '#10b981'; ctx.font = '7px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(`倍音純度・クリアネス (独自指標) 解析 [暫定基準: 85%以上]`, canvas.width / 2, canvas.height - 1);
+    ctx.fillStyle = 'rgba(11, 15, 25, 0.95)'; ctx.fillRect(0, specLogicalH - labelAreaHeight, specLogicalW, labelAreaHeight);
+    ctx.fillStyle = '#10b981'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`倍音純度・クリアネス (独自指標) 解析 [暫定基準: 85%以上]`, specLogicalW / 2, specLogicalH - 1);
 }
 
 function drawEnergyGravityMonitor(dataArray, bufferLength, binHz, threshold, weights) {
-    if (!canvas.width || !canvas.height) return;
-    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (!specLogicalW || !specLogicalH) return;
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, specLogicalW, specLogicalH);
 
     const topMargin = 22, labelAreaHeight = 16;
-    const graphHeight = canvas.height - topMargin - labelAreaHeight;
+    const graphHeight = specLogicalH - topMargin - labelAreaHeight;
 
     let weightedSumFreqPower = 0, totalPower = 0;
     const minHz = 100, maxHz = 6000, barsCount = 30;
-    const barWidth = (canvas.width - 60) / barsCount, binRange = (maxHz - minHz) / barsCount;
+    const barWidth = (specLogicalW - 60) / barsCount, binRange = (maxHz - minHz) / barsCount;
 
     for (let i = 0; i < bufferLength; i++) {
         const hz = i * binHz;
@@ -5239,8 +5742,8 @@ function drawEnergyGravityMonitor(dataArray, bufferLength, binHz, threshold, wei
     }
     const spectralCentroid = totalPower > 0 ? weightedSumFreqPower / totalPower : 1000;
 
-    const idealX1 = 30 + ((1500 - minHz) / (maxHz - minHz)) * (canvas.width - 60);
-    const idealX2 = 30 + ((3000 - minHz) / (maxHz - minHz)) * (canvas.width - 60);
+    const idealX1 = 30 + ((1500 - minHz) / (maxHz - minHz)) * (specLogicalW - 60);
+    const idealX2 = 30 + ((3000 - minHz) / (maxHz - minHz)) * (specLogicalW - 60);
     ctx.fillStyle = 'rgba(234, 179, 8, 0.12)'; ctx.fillRect(idealX1, topMargin, idealX2 - idealX1, graphHeight);
 
     for (let b = 0; b < barsCount; b++) {
@@ -5260,26 +5763,26 @@ function drawEnergyGravityMonitor(dataArray, bufferLength, binHz, threshold, wei
     }
 
     const centroidNorm = Math.max(0, Math.min(1, (spectralCentroid - minHz) / (maxHz - minHz)));
-    const centroidX = 30 + centroidNorm * (canvas.width - 60);
+    const centroidX = 30 + centroidNorm * (specLogicalW - 60);
     ctx.strokeStyle = '#eab308'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(centroidX, topMargin); ctx.lineTo(centroidX, topMargin + graphHeight); ctx.stroke();
 
     const hzMarkers = [100, 1000, 2000, 3000, 4000, 5000, 6000];
-    ctx.font = '7px sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center';
+    ctx.font = '8.5px sans-serif'; ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center';
     hzMarkers.forEach(hz => {
-        const mx = 30 + ((hz - minHz) / (maxHz - minHz)) * (canvas.width - 60);
+        const mx = 30 + ((hz - minHz) / (maxHz - minHz)) * (specLogicalW - 60);
         ctx.fillText(hz >= 1000 ? `${hz/1000}k` : `${hz}`, mx, topMargin + graphHeight - 2);
     });
 
-    const hudWidth = 145, hudHeight = 26, hudX = canvas.width - hudWidth - 5, hudY = topMargin + 2;
+    const hudWidth = 145, hudHeight = 26, hudX = specLogicalW - hudWidth - 5, hudY = topMargin + 2;
     ctx.fillStyle = 'rgba(21, 28, 44, 0.9)'; ctx.strokeStyle = '#eab308'; ctx.lineWidth = 1.5;
     ctx.fillRect(hudX, hudY, hudWidth, hudHeight); ctx.strokeRect(hudX, hudY, hudWidth, hudHeight);
     ctx.font = 'bold 11px sans-serif'; ctx.fillStyle = '#eab308'; ctx.textAlign = 'center';
     ctx.fillText(`${Math.round(spectralCentroid)} Hz (目標:1.5-3k)`, hudX + (hudWidth / 2), hudY + 18);
 
-    ctx.fillStyle = 'rgba(11, 15, 25, 0.95)'; ctx.fillRect(0, canvas.height - labelAreaHeight, canvas.width, labelAreaHeight);
-    ctx.fillStyle = '#eab308'; ctx.font = '7px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(`声の重心・エネルギー密度モニター [理想重心: 1.5kHz〜3.0kHz]`, canvas.width / 2, canvas.height - 1);
+    ctx.fillStyle = 'rgba(11, 15, 25, 0.95)'; ctx.fillRect(0, specLogicalH - labelAreaHeight, specLogicalW, labelAreaHeight);
+    ctx.fillStyle = '#eab308'; ctx.font = '8.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`声の重心・エネルギー密度モニター [理想重心: 1.5kHz〜3.0kHz]`, specLogicalW / 2, specLogicalH - 1);
 }
 
 function getBandColor(hz) {
@@ -5318,6 +5821,11 @@ updateStatusSubWindow();
     let analysisIntervalMs = 55; // 約18Hz（10〜20Hz目安、負荷に応じて動的調整）
     let avgProcessCostMs = 4.0;
     let isLoadThrottled = false;
+    window.__vapIsLoadThrottled = function () { return isLoadThrottled; }; // Rev2.954: バッジ同期関数用（読み取りのみ）
+    window.__vapOnPrePostChanged = function () { // Rev2.954: PRE/POST切替直後に旧モードの結果を引きずらない（アルゴリズム自体は不変）
+        lastAnalysisTimeMs = -1e9;
+        if (state && typeof state === 'object') state.lastUiUpdateMs = -1e9;
+    };
 
     function ensureYinBuffers(size) {
         if (!yinDiffBuf || yinDiffBuf.length < size) {
@@ -6186,7 +6694,9 @@ updateStatusSubWindow();
         const o = engLpcResult;
         o.valid = false; o.evaluable = false; o.lpcF1 = 0; o.lpcF2 = 0; o.lpcF3 = 0; o.f23DistanceHz = 0; o.f23ClusterScore = 0;
         const td = snap.timeDomain;
-        if (!td || td.length < 512 || !(engA.f0 > 0) || engA.rmsDb < snap.threshold - 6) return o;
+        const lpcConsumer = (engA && engA.f0ByConsumer && engA.f0ByConsumer.lpc) ? engA.f0ByConsumer.lpc : null;
+        const lpcF0 = lpcConsumer ? (lpcConsumer.usable ? lpcConsumer.hz : 0) : (engA ? engA.f0 : 0);
+        if (!td || td.length < 512 || !(lpcF0 > 0) || engA.rmsDb < snap.threshold - 6) return o;
         const D = Math.max(1, Math.floor(snap.sampleRate / 10000));
         const fs = snap.sampleRate / D;
         const M = Math.floor(Math.min(td.length, LPC_RAW_N) / D);
@@ -6384,6 +6894,8 @@ updateStatusSubWindow();
     function evaluateKhoomeiIntelligence(snap, engA, engB, engC, engD, engL) {
         engD = engD || engDResult; engL = engL || engLpcResult; // Rev2.7 Added（旧呼び出し互換）
         const now = snap.frameTimeMs;
+        const detailF0Info = (engA && engA.f0ByConsumer && engA.f0ByConsumer.detail) ? engA.f0ByConsumer.detail : getSharedF0ForConsumer('detail', now);
+        const detailF0Hz = detailF0Info && detailF0Info.usable ? detailF0Info.hz : 0;
 
         if (snap.mode === 'IDLE' || engA.rmsDb < snap.threshold - 12 || engA.f0 <= 0) {
             resetLpcHistory(); // Rev2.8 Added
@@ -6417,6 +6929,8 @@ updateStatusSubWindow();
                 validEvidenceCount: 0,
                 totalEvidenceCount: 6,
                 explainableByNormalVocal: false,
+                detailF0Hz,
+                detailF0Info,
                 engD, engL, khoomeiResonanceIndex: 0, sygytAcousticIndex: 0, kargyraaAcousticIndex: 0, f23Reliable: false, f23Note: '', subharmonicPersistence: 0, hii: 0, f23ClusterScore: 0 // Rev2.7 Added
             };
         }
@@ -6795,7 +7309,9 @@ updateStatusSubWindow();
             totalGroupCount,
             validEvidenceCount: validIndividualCount,
             totalEvidenceCount: totalIndividualCount,
-            explainableByNormalVocal
+            explainableByNormalVocal,
+            detailF0Hz,
+            detailF0Info
         };
     }
 
@@ -7057,11 +7573,13 @@ updateStatusSubWindow();
             }
         }
 
-        if (res.engA.f0 > 0 && res.engA.confidence >= 40 && res.levelCode !== 'HOLD') {
+        const summaryF0Info = (res.engA && res.engA.f0ByConsumer && res.engA.f0ByConsumer.summary) ? res.engA.f0ByConsumer.summary : getSharedF0ForConsumer('summary', now);
+        const summaryF0Hz = summaryF0Info && summaryF0Info.usable ? summaryF0Info.hz : 0;
+        if (summaryF0Hz > 0 && res.engA.confidence >= 40 && res.levelCode !== 'HOLD') {
             const acc = state.sessionAccumulator;
             if (!acc.startTime) acc.startTime = now;
             acc.frames++;
-            acc.f0Sum += res.engA.f0;
+            acc.f0Sum += summaryF0Hz;
             acc.stabSum += res.engA.stability;
             acc.selSum += res.engB.selectivity;
             if (res.engB.targetN >= 2) {
@@ -7214,12 +7732,7 @@ updateStatusSubWindow();
     function updateDetailOverlayUI(res) {
         if (!state.detailOpen) return;
 
-        const srcBadge = document.getElementById('khDetailSourceBadge');
-        if (srcBadge && state.snapshot) {
-            const loadSuffix = isLoadThrottled ? '｜解析負荷調整中' : '';
-            srcBadge.textContent = `${state.snapshot.mode}/${state.snapshot.prePostMode}${loadSuffix}`;
-            srcBadge.classList.toggle('is-post', state.snapshot.prePostMode === 'POST');
-        }
+        syncKhoomeiDetailModeBadge(); // Rev2.954: 古い state.snapshot.prePostMode ではなく globalPrePostMode から表示を決定
 
         const probEl = document.getElementById('khDetailProb');
         const probRankEl = document.getElementById('khDetailProbRank');
@@ -7234,17 +7747,19 @@ updateStatusSubWindow();
             if (probRankEl) probRankEl.textContent = res ? res.levelShort : 'HOLD:保留';
             if (probBarEl) probBarEl.style.width = '0%';
             if (levelLabelEl) levelLabelEl.textContent = res ? res.levelTitle : 'HOLD: 判定保留（暫定判定ロジック）';
-            if (f0BadgeEl) f0BadgeEl.textContent = res && res.engA.f0 > 0 ? `F0:${Math.round(res.engA.f0)}Hz (${vapF0StatusShort(res.engA)}｜信頼${res.engA.confidence}%)` : `F0: --Hz (${vapF0StatusShort(res && res.engA)}｜評価不能)`;
+            const dispDetailF0 = res ? (typeof res.detailF0Hz === 'number' ? res.detailF0Hz : ((res.engA && res.engA.f0ByConsumer && res.engA.f0ByConsumer.detail && res.engA.f0ByConsumer.detail.usable) ? res.engA.f0ByConsumer.detail.hz : 0)) : 0;
+            if (f0BadgeEl) f0BadgeEl.textContent = res && dispDetailF0 > 0 ? `F0:${Math.round(dispDetailF0)}Hz (${vapF0StatusShort(res.engA)}｜信頼${res.engA.confidence}%)` : `F0: --Hz (${vapF0StatusShort(res && res.engA)}｜評価不能)`;
             if (typeEl) typeEl.textContent = 'HOLD';
             const ssHold = document.getElementById('khDetailStyleScores'); // Rev2.9 Added
             if (ssHold) ssHold.textContent = styleScoresText(res);
             if (reasonEl) reasonEl.textContent = res ? `保留理由: ${res.levelReason}` : '判定根拠: 有効な音声入力を待機中';
         } else {
+            const dispDetailF0 = typeof res.detailF0Hz === 'number' ? res.detailF0Hz : ((res.engA && res.engA.f0ByConsumer && res.engA.f0ByConsumer.detail && res.engA.f0ByConsumer.detail.usable) ? res.engA.f0ByConsumer.detail.hz : 0);
             if (probEl) probEl.textContent = `${res.acousticScore} pt`;
             if (probRankEl) probRankEl.textContent = res.levelShort;
             if (probBarEl) probBarEl.style.width = `${Math.min(100, res.acousticScore)}%`;
             if (levelLabelEl) levelLabelEl.textContent = res.levelTitle;
-            if (f0BadgeEl) f0BadgeEl.textContent = `F0:${Math.round(res.engA.f0)}Hz (${vapF0StatusShort(res.engA)}｜信頼${res.engA.confidence}%｜指標${res.validIndividualCount}/8・群${res.validGroupCount}/4)`;
+            if (f0BadgeEl) f0BadgeEl.textContent = dispDetailF0 > 0 ? `F0:${Math.round(dispDetailF0)}Hz (${vapF0StatusShort(res.engA)}｜信頼${res.engA.confidence}%｜指標${res.validIndividualCount}/8・群${res.validGroupCount}/4)` : `F0: --Hz (${vapF0StatusShort(res.engA)}｜評価不能｜指標${res.validIndividualCount}/8・群${res.validGroupCount}/4)`;
             if (typeEl) typeEl.textContent = res.styleType;
             if (reasonEl) reasonEl.textContent = `根拠: ${res.levelReason}`;
 
@@ -7949,14 +8464,11 @@ updateStatusSubWindow();
     /* ========================================================================
        Read-only Feature Bridge（約18Hz基本・負荷が高い場合は動的頻度調整＋UI表示）
        ======================================================================== */
-    /* Rev2.93 Added: Engine A の結果を状態付きで共通配信（メイン画面カード1が参照） */
-    let vapLastGoodF0 = null;
+    /* Rev2.93 Added: Engine A の結果を状態付きで共通配信（メイン画面カード1が参照）
+       Rev2.954 Changed: 結果の保存先を共通状態 sharedF0State に一本化（updateSharedF0State / holdSharedF0 / invalidateSharedF0 経由のみ）。
+       判定ロジック（HIGH/LOW/OCTAVE/AMBIGUOUS/UNVOICED、150ms連続性チェック、HELD保持）はRev2.953から変更なし。 */
     function vapPublishSharedF0(engA, now) {
-        /* Rev2.94 Changed: 状態を HIGH/LOW/OCTAVE/AMBIGUOUS/UNVOICED/HELD に完成。
-           ・OCTAVE/AMBIGUOUSは確定F0として扱わない（候補値 candF0 のみ保持）
-           ・前フレームとの連続性: 直近150ms以内の確定値とのオクターブ飛び/大きな跳躍は、信頼度が十分高くない限り確定しない
-           ・HELD: 推定が一時的に失敗した場合のみ、直近の確定値を holdMs だけ保持（現在の検出値ではない） */
-        const S = window.VapSharedF0, C = VAP_F0_CONFIG;
+        const S = sharedF0State, C = VAP_F0_CONFIG;
         const conf = (engA.confidence || 0) / 100;
         const raw = engA.f0 || 0;
         const inRange = raw >= C.minHz && raw <= C.maxHz;
@@ -7968,38 +8480,73 @@ updateStatusSubWindow();
         else if (conf >= C.confMin) status = 'low';
         else status = 'unvoiced';
 
-        if ((status === 'high' || status === 'low') && vapLastGoodF0 && (now - vapLastGoodF0.t) <= 150) {
-            const jumpC = Math.abs(1200 * Math.log2(raw / vapLastGoodF0.f0));
+        if ((status === 'high' || status === 'low') && S.lastGoodHz > 0 && (now - S.lastGoodAt) <= 150) {
+            const jumpC = Math.abs(1200 * Math.log2(raw / S.lastGoodHz));
             if (conf < 0.85 && Math.abs(jumpC - 1200) < 80) status = 'octave';
             else if (conf < 0.75 && jumpC > 500) status = 'ambiguous';
         }
 
-        S.rawStatus = status;
-        S.confidence = engA.confidence || 0;
-        S.yinF0 = engA.yinF0 || 0;
-        S.fftHarmF0 = engA.fftHarmF0 || 0;
-        S.t = now;
-        // 候補値(確定ではない)とその由来を追跡: octave=YIN/FFT倍音の食い違い候補, legacy-peak=スペクトルピーク代替候補
-        S.candF0 = (status === 'octave' || (status === 'ambiguous' && engA.legacyUsed)) ? raw : 0;
-        S.candSource = status === 'octave' ? 'octave(FFT-harmonic)' : ((status === 'ambiguous' && engA.legacyUsed) ? 'legacy-peak' : '');
-
+        // 候補値(確定ではない)とその由来: octave=YIN/FFT倍音の食い違い候補, legacy-peak=スペクトルピーク代替候補
+        const info = {
+            engineStatus: status, confidence: engA.confidence || 0, ran: true,
+            candHz: (status === 'octave' || (status === 'ambiguous' && engA.legacyUsed)) ? raw : 0,
+            candSource: status === 'octave' ? 'octave(FFT-harmonic)' : ((status === 'ambiguous' && engA.legacyUsed) ? 'legacy-peak' : ''),
+            yinF0: engA.yinF0 || 0, fftHarmF0: engA.fftHarmF0 || 0
+        };
         if (status === 'high' || status === 'low') {
-            vapLastGoodF0 = { f0: raw, t: now };
-            S.f0 = raw; S.held = false; S.status = status;
-            S.source = (engA.yinF0 > 0 && engA.fftHarmF0 > 0) ? 'YIN+FFT' : 'YIN';
-        } else {
-            const canHold = status === 'ambiguous' || status === 'octave' || (status === 'unvoiced' && (engA.confidence || 0) > 0);
-            if (canHold && vapLastGoodF0 && now - vapLastGoodF0.t <= C.holdMs) {
-                S.f0 = vapLastGoodF0.f0; S.held = true; S.status = 'held'; S.source = 'HOLD';
-            } else {
-                S.f0 = 0; S.held = false; S.status = status; S.source = 'none';
-            }
+            const src = (engA.yinF0 > 0 && engA.fftHarmF0 > 0) ? 'YIN+FFT' : 'YIN';
+            if (updateSharedF0State(raw, engA.confidence || 0, src, now, status, info)) return;
+            invalidateSharedF0('invalid-value', now, info); // 数値が不正: CONFIRMEDにしない
+            return;
         }
+        // 検出を「実行した」結果が不成立。直近の確定値が保持可能時間内なら HELD、明確な無音時は保持履歴も含めて完全破棄
+        const hasResidualConf = (engA.confidence || 0) > 0;
+        const isClearSilence = status === 'unvoiced' && !hasResidualConf;
+        const canHold = status === 'ambiguous' || status === 'octave' || (status === 'unvoiced' && hasResidualConf);
+        if (canHold && holdSharedF0(now, Object.assign({ reason: 'detect-fail' }, info))) return;
+        invalidateSharedF0(
+            status === 'unvoiced' ? (hasResidualConf ? 'detect-fail' : 'silence') : status,
+            now,
+            isClearSilence ? Object.assign({}, info, { dropHold: true }) : info
+        );
     }
     /* Rev2.95 Added: 共通F0ステージ。メインループがF0を参照する「前」に同一フレームで Engine A→共有状態を更新する。
-       これによりCard1・スペクトル/倍音マーカー・ソノグラム・HNR・Khoomei各エンジンが、同一フレームの同じF0を参照する（前フレームの値が混ざらない）。
-       実行間引き(analysisIntervalMs)はRev2.94と同じ条件。間引き中は共有状態を更新せず、鮮度(500ms)を超えた値は参照側でUNVOICED扱いになる。 */
+       Rev2.954 Changed: 実行間引き(analysisIntervalMs)で検出が走らないフレームは共有状態を一切変更しない（＝失敗とは扱わない）。
+       鮮度(CONFIRMED→HELD→STALE→INVALID)は描画ループの refreshSharedF0Freshness() が毎フレーム更新する。 */
     let vapStageEngA = null, vapStageFrameMs = -1, vapStageCostMs = 0;
+    function vapBuildF0ByConsumer(now) {
+        return {
+            card1:          getSharedF0ForConsumer('card1', now),
+            spectrumMarker: getSharedF0ForConsumer('spectrumMarker', now),
+            harmonicMarker: getSharedF0ForConsumer('harmonicMarker', now),
+            sonogram:       getSharedF0ForConsumer('sonogram', now),
+            hnr:            getSharedF0ForConsumer('hnr', now),
+            lpc:            getSharedF0ForConsumer('lpc', now),
+            khoomei:        getSharedF0ForConsumer('khoomei', now),
+            summary:        getSharedF0ForConsumer('summary', now),
+            detail:         getSharedF0ForConsumer('detail', now)
+        };
+    }
+    function vapZeroResultF0(res, st) { // 現在値として使えなくなったF0を、既存の解析結果に残さない
+        if (!res || !res.engA) return;
+        const now = vapF0NowMs();
+        const consumers = vapBuildF0ByConsumer(now);
+        res.engA.f0ByConsumer = consumers;
+        const kf = consumers.khoomei;
+        res.engA.f0 = (kf && kf.usable && vapF0ValidHz(kf.hz)) ? kf.hz : 0;
+        res.engA.f0Status = (st === 'HELD') ? 'held' : 'unvoiced';
+        res.engA.f0Held = (st === 'HELD');
+        res.engA.sharedF0Status = st;
+        if (typeof res.detailF0Hz === 'number') {
+            const df = consumers.detail;
+            res.detailF0Info = df;
+            res.detailF0Hz = (df && df.usable && vapF0ValidHz(df.hz)) ? df.hz : 0;
+        }
+    }
+    window.__vapSetF0DegradeHook(function (st) {
+        vapZeroResultF0(cachedResult, st);
+        if (state.lastResult && state.lastResult !== cachedResult) vapZeroResultF0(state.lastResult, st);
+    });
     function vapRunSharedF0Stage(snapshot) {
         const now = snapshot.frameTimeMs;
         if (vapStageFrameMs === now) return vapStageEngA;
@@ -8007,20 +8554,29 @@ updateStatusSubWindow();
         const t0 = performance.now();
         const engA = runEngineA(snapshot);
         vapPublishSharedF0(engA, now);
-        { /* Engine B〜D・LPC・Khoomei判定・プロファイル比較・録音要約はすべて共通F0を参照する */
-            const S0 = window.VapSharedF0;
-            engA.f0Raw = engA.f0; engA.f0Status = S0.status; engA.f0Held = S0.held;
-            const okF0 = (S0.status === 'high') || (S0.status === 'low' && VAP_F0_CONFIG.khoomeiUseLowConf) || (S0.status === 'held' && VAP_F0_CONFIG.khoomeiUseHeld);
-            engA.f0 = (okF0 && S0.f0 > 0) ? S0.f0 : 0;
+        { /* Rev2.961: 9種類の利用先ポリシー別に getSharedF0ForConsumer() を独立評価し、Khoomei固有設定が他機能へ波及しないように分離 */
+            const S0 = sharedF0State;
+            engA.f0Raw = engA.f0; engA.f0Status = vapF0LegacyStatus(S0); engA.f0Held = S0.status === 'HELD'; engA.sharedF0Status = S0.status;
+            const consumers = vapBuildF0ByConsumer(now);
+            engA.f0ByConsumer = consumers;
+            const kf = consumers.khoomei;
+            engA.f0 = (kf && kf.usable && vapF0ValidHz(kf.hz)) ? kf.hz : 0;
         }
         vapStageEngA = engA; vapStageFrameMs = now; vapStageCostMs = performance.now() - t0;
         return engA;
     }
-    window.__vapRunSharedF0 = function (snap) { try { vapRunSharedF0Stage(snap); } catch (err) { console.warn('[VapSharedF0] stage skipped:', err); } };
-    window.vapResetSharedF0 = function () { // Rev2.95: 入力切替/停止時に古いF0を残さない
-        const S = window.VapSharedF0;
-        S.f0 = 0; S.confidence = 0; S.status = 'unvoiced'; S.rawStatus = 'unvoiced'; S.held = false; S.yinF0 = 0; S.fftHarmF0 = 0; S.candF0 = 0; S.candSource = ''; S.source = 'none'; S.t = -1e9;
-        vapLastGoodF0 = null; vapStageEngA = null; vapStageFrameMs = -1; vapStageCostMs = 0;
+    /* Rev2.954 Added: F0検出処理の例外。警告だけで終わらせず、共通状態をINVALIDにして古いF0を使い続けない（解析ループ自体は止めない） */
+    function vapHandleF0Exception(err, nowMs) {
+        try { console.warn('[VapSharedF0] exception → F0 invalidated:', err); } catch (e) {}
+        vapStageEngA = null; vapStageFrameMs = -1;
+        const S = sharedF0State;
+        S.lastError = { message: String((err && err.message) || err), at: vapF0NowMs(nowMs), count: ((S.lastError && S.lastError.count) || 0) + 1 };
+        invalidateSharedF0('exception', nowMs, { engineStatus: 'unvoiced', dropHold: true });
+    }
+    window.__vapRunSharedF0 = function (snap) { try { vapRunSharedF0Stage(snap); } catch (err) { vapHandleF0Exception(err, snap && snap.frameTimeMs); } };
+    window.vapResetSharedF0 = function (reason) { // 入力切替/停止/リセット/音源変更時に古いF0を残さない（masterReset から呼ばれる）
+        invalidateSharedF0(reason || 'reset', vapF0NowMs(), { engineStatus: 'unvoiced', dropHold: true });
+        vapStageEngA = null; vapStageFrameMs = -1; vapStageCostMs = 0;
     };
     window.__updateKhoomeiFeatureBridge = function(snapshot) {
         try {
@@ -8063,6 +8619,7 @@ updateStatusSubWindow();
             }
         } catch (err) {
             console.warn('[KhoomeiEngine29] Non-fatal frame skip:', err);
+            try { vapHandleF0Exception(err, snapshot && snapshot.frameTimeMs); } catch (e2) {} // Rev2.954: 例外後に古いF0/旧結果を現在値として残さない（ループは継続）
         }
     };
 
@@ -8075,6 +8632,7 @@ updateStatusSubWindow();
         state.detailOpen = true;
         overlay.classList.add('active');
         overlay.setAttribute('aria-hidden', 'false');
+        syncKhoomeiDetailModeBadge(); // Rev2.954: 開いた時点で現在のPRE/POSTを反映
         updateBaselineButtonsUI();
         renderHistoryList();
         updateDetailOverlayUI(state.lastResult);
@@ -8483,7 +9041,7 @@ updateStatusSubWindow();
         const fileObj = new File([blob], fileName, { type: blob.type });
         if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
             try {
-                await navigator.share({ files: [fileObj], title: 'Vocal Analyzer 音声保存' });
+                await navigator.share({ files: [fileObj] });
                 return { outcome: 'COMPLETED', message: '保存完了' };
             } catch (err) {
                 if (err && err.name === 'AbortError') {
@@ -8494,7 +9052,7 @@ updateStatusSubWindow();
         }
         let url = null;
         try {
-            url = vapCreateObjectUrl(blob, 'export-dl');
+            url = vapCreateObjectUrl(blob, 'export-dl', { holdMs: VAP_DL_HOLD_MS });
             const a = document.createElement('a');
             a.style.display = 'none';
             a.href = url;
@@ -8513,10 +9071,8 @@ updateStatusSubWindow();
         btnFileSave.dataset.kh2FormatBound = '1';
         btnFileSave.addEventListener('click', async (e) => {
             e.stopImmediatePropagation();
-            let targetBlob = latestRecordedBlob;
-            if (!targetBlob && lastFileObjectURL) {
-                try { const res = await fetch(lastFileObjectURL); targetBlob = await res.blob(); } catch (err) {}
-            }
+            // Rev2.964 Fixed: A-4 直近に開いた/作成した音声を優先して保存
+            let targetBlob = await vapResolveSaveBlob();
             if (!targetBlob || targetBlob.size === 0) {
                 alert('保存する音声データがありません。録音またはファイルを開いてください。');
                 return;
@@ -8612,7 +9168,8 @@ updateStatusSubWindow();
         const prof = {}; ['A', 'B', 'C', 'D', 'E'].forEach(k => { prof[k] = !!state.baselineProfiles[k]; });
         return {
             levelCode: r ? r.levelCode : null,
-            f0: r && r.engA && r.engA.f0 > 0 ? Math.round(r.engA.f0 * 10) / 10 : null, // Rev2.95: 共通F0が確定していない場合は0ではなくnull
+            f0: (recordingSession.endF0 ? (recordingSession.endF0.usable && recordingSession.endF0.hz > 0 ? Math.round(recordingSession.endF0.hz * 10) / 10 : null) : (r && r.engA && r.engA.f0 > 0 ? Math.round(r.engA.f0 * 10) / 10 : null)), // Rev2.954: 録音終了時点でCONFIRMEDだった値のみ（HELD/STALE/INVALIDはnull）
+            f0Status: recordingSession.endF0 ? recordingSession.endF0.status : null,
             targetN: r && r.engB ? r.engB.targetN : null,
             targetHz: r && r.engB ? Math.round(r.engB.targetHz) : null,
             khoomeiResonanceIndex: r ? r.khoomeiResonanceIndex : null,
@@ -8851,7 +9408,7 @@ restoreLatestRecording(); // Rev2.92 Added
         $('rmBtnLoad').addEventListener('click', () => {
             if (!selRec) return;
             if (currentMode !== 'IDLE') { setStatus('⚠ マイク/再生を停止してから読み込んでください', true); return; }
-            latestRecordedBlob = selRec.blob; vapRevokeObjectUrl(latestRecordedBlobUrl); latestRecordedBlobUrl = null; restoredRecordingMeta = selRec; // Rev2.94: 読込のたびにURLを増やさない
+            latestRecordedBlob = selRec.blob; vapSetSaveSource(latestRecordedBlob); vapRevokeObjectUrl(latestRecordedBlobUrl); latestRecordedBlobUrl = null; restoredRecordingMeta = selRec; // Rev2.964 Fixed: A-4 / Rev2.94: 読込のたびにURLを増やさない
             fileNameDisplay.textContent = `${selRec.name}（保存済み）`; btnFilePlay.disabled = false;
             setStatus('✔ メイン画面の「再生」で解析再生できます', false);
         });
